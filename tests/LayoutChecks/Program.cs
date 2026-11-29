@@ -6,6 +6,9 @@ using System.Windows.Markup;
 using System.Windows.Media;
 class Check {
 [STAThread] static void Main(string[] args) {
+if(args[0]=="--performance-checks") { PerformanceChecks.Run(args[1]); return; }
+if(args[0]=="--context-checks") { ContextMenuChecks.Run(args[1]); return; }
+if(args[0]=="--dj-checks") { DjModeChecks.Run(args[1],args[2]); return; }
 var app=new Application(); app.Resources[typeof(ListBoxItem)]=new Style(typeof(ListBoxItem));
 var results=new List<string>();
 try {
@@ -24,6 +27,16 @@ if(a.Name.LocalName.Contains("TextChanged") || t?.GetEvent(a.Name.LocalName)!=nu
 if(el.Name.LocalName=="Image" && el.Attribute("Source")!=null)el.Attribute("Source")!.Remove();
 }
 var w=(Window)XamlReader.Parse(doc.ToString());w.Opacity=0;w.ShowActivated=false;w.ShowInTaskbar=false;
+if(args.Contains("--smart")) {
+ ((CheckBox)w.FindName("SmartDjMixCheck")).IsChecked=true;
+ var status=(TextBlock)w.FindName("SmartDjMixStatus");status.Visibility=Visibility.Visible;
+ status.Text="SMART DJ • D1 120.0 BPM • D2 124.0 BPM • 16-beat mixes";
+}
+if(args.Contains("--fxfade")) {
+ ((Button)w.FindName("DeckAFxFadeButton")).Content="FX MUTED";
+ ((Button)w.FindName("DeckBFxFadeButton")).Content="FX FADE ON";
+ ((Button)w.FindName("FxFadeButton")).Content="FX FADE MUTED";
+}
 double textScale=args.Length>2?double.Parse(args[2],System.Globalization.CultureInfo.InvariantCulture):1;
 foreach(var key in w.Resources.Keys.OfType<string>().Where(k=>k.StartsWith("HostFont")).ToArray())
     w.Resources[key]=double.Parse(key[8..].Replace('_','.'),System.Globalization.CultureInfo.InvariantCulture)*textScale;

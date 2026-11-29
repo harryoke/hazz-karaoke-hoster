@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -23,7 +23,7 @@ public partial class MainWindow
                 row.IsSelected = true;
             }
         }
-        row.Focus();
+        // Keep selection without forcing a focus/BringIntoView cycle before the popup.
     }
 
     private HazzKaraokeHoster.Core.Models.SongRecord[] GetContextSelectedSearchSongs()
@@ -53,22 +53,20 @@ public partial class MainWindow
         if (remove is not null)
         {
             remove.IsEnabled = selected.Length > 0;
-            var oneMissing = selected.Length == 1 && !IndexedSongFileExists(selected[0]);
-            remove.Header = oneMissing
-                ? "REMOVE MISSING ENTRY FROM DATABASE"
-                : selected.Length > 1
-                    ? $"REMOVE {selected.Length:N0} SELECTED ENTRIES FROM DATABASE"
-                    : "REMOVE FROM LIBRARY DATABASE";
+            // Opening a menu must not touch the filesystem: one disconnected
+            // drive can block File.Exists for seconds for every visible result.
+            remove.Header = selected.Length > 1
+                ? $"REMOVE {selected.Length:N0} SELECTED ENTRIES FROM DATABASE"
+                : "REMOVE FROM LIBRARY DATABASE";
         }
 
         if (removeMissing is not null)
         {
             var visible = GetVisibleSearchSongs();
-            var missingCount = visible.Count(song => !IndexedSongFileExists(song));
-            removeMissing.IsEnabled = missingCount > 0;
-            removeMissing.Header = missingCount > 0
-                ? $"REMOVE {missingCount:N0} MISSING RESULT(S) FROM DATABASE"
-                : "NO MISSING RESULTS TO REMOVE";
+            removeMissing.IsEnabled = visible.Count > 0 && !_checkingMissingSearchFiles;
+            removeMissing.Header = _checkingMissingSearchFiles
+                ? "CHECKING MISSING RESULTS…"
+                : "CHECK / REMOVE MISSING RESULTS FROM DATABASE…";
         }
     }
 
@@ -107,9 +105,28 @@ public partial class MainWindow
         await RemoveSongsFromLibraryDatabaseAsync(selected, "Removed from library database");
     }
 
+    private bool _checkingMissingSearchFiles;
+
     private async void SearchRemoveMissing_Click(object sender, RoutedEventArgs e)
     {
-        var missing = GetVisibleSearchSongs().Where(song => !IndexedSongFileExists(song)).ToArray();
+        if (_checkingMissingSearchFiles) return;
+        var visible = GetVisibleSearchSongs();
+        HazzKaraokeHoster.Core.Models.SongRecord[] missing;
+        _checkingMissingSearchFiles = true;
+        SearchStatus.Text = "Checking search results for missing files…";
+        try
+        {
+            // Explicitly requested scan, kept off the dispatcher even when a
+            // removable or network drive is slow. Never delete files here.
+            missing = await Task.Run(() => visible.Where(song => !IndexedSongFileExists(song)).ToArray());
+        }
+        catch (Exception ex)
+        {
+            SearchStatus.Text = "Could not check missing files: " + ex.Message;
+            return;
+        }
+        finally { _checkingMissingSearchFiles = false; }
+        if (_lifetime.IsCancellationRequested) return;
         if (missing.Length == 0)
         {
             SearchStatus.Text = "No missing files in the current search results";

@@ -15,7 +15,8 @@ public partial class MainWindow
                 var row = ItemsControl.ContainerFromElement(list, e.OriginalSource as DependencyObject) as ListBoxItem;
                 if (row is null) return;
                 if (!row.IsSelected) { list.SelectedItems.Clear(); row.IsSelected = true; }
-                row.Focus();
+                // WPF gives focus to the menu when it opens. Do not force
+                // a row focus/BringIntoView cycle during preview mouse input.
             };
             var menu = new ContextMenu();
             var deck = ReferenceEquals(list, DeckAPlaylist) ? MusicDeckId.Deck1 : MusicDeckId.Deck2;

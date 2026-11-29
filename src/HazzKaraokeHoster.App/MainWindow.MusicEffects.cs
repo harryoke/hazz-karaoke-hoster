@@ -33,10 +33,10 @@ public partial class MainWindow
             var mode=new ComboBox { ItemsSource=MusicEffectsState.Modes,MinHeight=30 }; mode.SetBinding(ComboBox.SelectedItemProperty,new Binding(nameof(MusicEffectsState.Mode)) { Mode=BindingMode.TwoWay }); section.Children.Add(mode);
             var level=new TextBlock(); level.SetBinding(TextBlock.TextProperty,new Binding(nameof(MusicEffectsState.MixPercent)) { StringFormat="Effect level: {0:0}% (0% = dry)" }); section.Children.Add(level);
             var amount=new Slider { Minimum=0,Maximum=60,TickFrequency=1,IsSnapToTickEnabled=true,Margin=new Thickness(0,6,0,6) }; amount.SetBinding(Slider.ValueProperty,new Binding(nameof(MusicEffectsState.MixPercent)) { Mode=BindingMode.TwoWay }); section.Children.Add(amount);
-            var bypass=new Button { Content="BYPASS THIS DECK" }; bypass.Click+=(_,_)=>state.Enabled=false; section.Children.Add(bypass);
+            var bypass=new Button { Content="BYPASS THIS DECK" }; bypass.Click+=(_,_)=> { state.Enabled=false; if(ReferenceEquals(DeckAMedia.Effects,state)) DeckAMedia.FadeFx.Cancel(); if(ReferenceEquals(DeckBMedia.Effects,state)) DeckBMedia.FadeFx.Cancel(); }; section.Children.Add(bypass);
         }
         Add("DECK 1",DeckAMedia.Effects); Add("DECK 2 — inactive in single-deck mode",DeckBMedia.Effects);
-        var all=new Button { Content="BYPASS BOTH DECKS",Margin=new Thickness(0,16,0,0) }; all.Click+=(_,_)=> { DeckAMedia.Effects.Enabled=false; DeckBMedia.Effects.Enabled=false; }; panel.Children.Add(all);
+        var all=new Button { Content="BYPASS BOTH DECKS",Margin=new Thickness(0,16,0,0) }; all.Click+=(_,_)=> { DeckAMedia.Effects.Enabled=false; DeckBMedia.Effects.Enabled=false; DeckAMedia.FadeFx.Cancel(); DeckBMedia.FadeFx.Cancel(); }; panel.Children.Add(all);
         window.Show();
     }
 }

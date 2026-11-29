@@ -63,6 +63,7 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        LiveStemEngine.Shutdown();
         if (!_packageCheck) WriteDiagnostic("EXIT", $"Hazz Karaoke Hoster exited with code {e.ApplicationExitCode}.");
         base.OnExit(e);
     }

@@ -59,6 +59,9 @@ public partial class AudienceWindow : Window
     private double _videoSyncOffset;
     private bool _videoWaiting;
     private DateTime _lastVideoCorrection;
+    private bool _legacyMpegVideo;
+    private int _legacyVideoDriftCount;
+    private int _legacyVideoDriftDirection;
     public double VideoSyncOffsetSeconds
     {
         get => _videoSyncOffset;
@@ -233,7 +236,10 @@ public partial class AudienceWindow : Window
         _textStrokes = s.TextStrokes ?? new();
         SetTextStroke(NextSingerHeadingText, "Heading");
         SetTextStroke(KamikazeTextBlock, "Kamikaze");
-        _showNextSinger = s.ShowNextSinger;
+        _djAudienceMode = s.DjMode;
+        Title = s.DjMode ? "Hazz • DJ Audience" : "Hazz • Audience";
+        if (s.DjMode) { ClearSingerCallUp(); ClearNowSinging(); }
+        _showNextSinger = !s.DjMode && s.ShowNextSinger;
         _showNextSong = s.ShowNextSong;
         _showSingerPhotos = s.ShowSingerPhotos;
         _singerPhotoSize = double.IsFinite(s.SingerPhotoSize) ? Math.Clamp(s.SingerPhotoSize, 36, 180) : 64;
@@ -242,11 +248,11 @@ public partial class AudienceWindow : Window
         _nextFontSize = double.IsFinite(s.NextSingerFontSize) ? Math.Clamp(s.NextSingerFontSize, 32, 192) : 48;
         _nextSingerPosition = s.NextSingerPosition;
 
-        _rotationEnabled = s.ScrollerRotationEnabled;
+        _rotationEnabled = !s.DjMode && s.ScrollerRotationEnabled;
         _messageEnabled = s.ScrollerMessageEnabled;
         AudienceCdgImage.Stretch = s.KaraokeSizing == "Stretch" ? Stretch.Fill : Stretch.Uniform;
         AudienceMedia.StretchToFill = s.KaraokeSizing == "Stretch";
-        _secondEnabled = s.SecondScrollerEnabled && !string.IsNullOrWhiteSpace(s.SecondScrollerText);
+        _secondEnabled = !s.DjMode && s.SecondScrollerEnabled && !string.IsNullOrWhiteSpace(s.SecondScrollerText);
         _secondSpeed = double.IsFinite(s.SecondScrollerSpeed) ? Math.Clamp(s.SecondScrollerSpeed, 20, 500) : 110;
         _secondInset = double.IsFinite(s.SecondScrollerInset) ? Math.Clamp(s.SecondScrollerInset, 0, 250) : 0;
         SecondScrollerText.Text = s.SecondScrollerText ?? "";
@@ -254,7 +260,7 @@ public partial class AudienceWindow : Window
         SecondScrollerText.FontSize = double.IsFinite(s.SecondScrollerFontSize) ? Math.Clamp(s.SecondScrollerFontSize, 16, 120) : 30;
         SecondScrollerText.Foreground = BrushFromHex(s.SecondScrollerColor, Brushes.Gold);
         SecondScrollerText.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        _scrollerEnabled = s.ScrollerEnabled;
+        _scrollerEnabled = !s.DjMode && s.ScrollerEnabled;
         _venueMessage = s.ScrollerText?.Trim() ?? string.Empty;
         ScrollerText.FontFamily = new FontFamily(s.ScrollerFontFamily);
         ScrollerText.FontSize = double.IsFinite(s.ScrollerFontSize) ? Math.Clamp(s.ScrollerFontSize, 16, 120) : 30;
@@ -457,6 +463,7 @@ public partial class AudienceWindow : Window
     private double _musicVideoTransitionSeconds = 0.75;
     private bool _musicVideoTransitionPending;
     private int _musicVideoTransitionGeneration;
+    private bool _djAudienceMode;
     private void UpdateOverlayLayerVisibility()
     {
         FitSingerPanel();
@@ -484,7 +491,7 @@ public partial class AudienceWindow : Window
             ? Visibility.Visible
             : Visibility.Collapsed;
 
-        KamikazePanel.Visibility = (!musicVideoVisible || _musicVideoShowKamikaze) && !_karaokeActive && _kamikazeVisible
+        KamikazePanel.Visibility = !_djAudienceMode && (!musicVideoVisible || _musicVideoShowKamikaze) && !_karaokeActive && _kamikazeVisible
             ? Visibility.Visible
             : Visibility.Collapsed;
 
@@ -581,13 +588,21 @@ public partial class AudienceWindow : Window
         UpdateOverlayLayerVisibility();
     }
 
-    public void LoadMutedVideo(string path)
+    public void LoadMutedVideo(string path, bool preferWindows = false)
     {
         AudienceCdgImage.Source = null;
         AudienceCdgImage.Visibility = Visibility.Collapsed;
         AudienceMedia.Visibility = Visibility.Visible;
         AudienceMedia.Source = null;
-        AudienceMedia.Source = new Uri(path);
+        _legacyMpegVideo = preferWindows;
+        _legacyVideoDriftCount = 0;
+        var preferred = AudienceMedia.UseLibVlc;
+        try
+        {
+            if (preferWindows) AudienceMedia.UseLibVlc = false;
+            AudienceMedia.Source = new Uri(path);
+        }
+        finally { AudienceMedia.UseLibVlc = preferred; }
         _videoPlaying = false;
         UpdateOverlayLayerVisibility();
     }
@@ -595,6 +610,8 @@ public partial class AudienceWindow : Window
     public void PlayVideo(TimeSpan position)
     {
         if (AudienceMedia.Source is null) return;
+        _legacyVideoDriftCount = 0;
+        _lastVideoCorrection = DateTime.UtcNow;
         AudienceMedia.Position = AdjustedVideoPosition(position);
         AudienceMedia.Play();
         _videoPlaying = true;
@@ -629,8 +646,17 @@ public partial class AudienceWindow : Window
         if ((DateTime.UtcNow - _lastVideoCorrection).TotalMilliseconds < 500) return;
         _lastVideoCorrection = DateTime.UtcNow;
         hostPosition = AdjustedVideoPosition(hostPosition);
-        var drift = Math.Abs((AudienceMedia.Position - hostPosition).TotalMilliseconds);
-        if (drift > 250) AudienceMedia.Position = hostPosition;
+        var drift = (AudienceMedia.Position - hostPosition).TotalMilliseconds;
+        if (_legacyMpegVideo)
+        {
+            // Do not repeatedly seek an older recording on one stale clock sample.
+            var direction = drift > 300 ? 1 : drift < -300 ? -1 : 0;
+            if (direction == 0 || direction != _legacyVideoDriftDirection) _legacyVideoDriftCount = 0;
+            _legacyVideoDriftDirection = direction;
+            if (direction == 0 || ++_legacyVideoDriftCount < 3) return;
+            _legacyVideoDriftCount = 0;
+        }
+        if (Math.Abs(drift) > 250) AudienceMedia.Position = hostPosition;
     }
 
     public void ClearKaraokeVisual()

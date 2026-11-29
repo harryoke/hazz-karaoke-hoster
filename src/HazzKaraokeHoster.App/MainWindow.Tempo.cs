@@ -29,7 +29,7 @@ public partial class MainWindow
     private void Tempo_Click(object sender, RoutedEventArgs e)
     {
         if (_tempoWindow is not null) { _tempoWindow.Activate(); return; }
-        var karaoke = _karaokePlaying || _karaokePaused;
+        var karaoke = _karaokePlaying || _karaokePaused || _karaokePreviewActive;
         var music = karaoke ? null : _quickSearchMusicActive ? QuickMusicMedia :
             _activeMusicDeck != MusicDeckId.None ? MediaFor(_activeMusicDeck) :
             _deck1Paused ? DeckAMedia : _deck2Paused ? DeckBMedia : null;

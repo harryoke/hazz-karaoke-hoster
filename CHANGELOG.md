@@ -1,5 +1,49 @@
 # Hazz Karaoke Hoster changelog
 
+## v2.30.15
+
+Reworked Smart DJ beat confidence for real music, added bass/kick-band analysis and long-span tempo refinement, versioned the beat cache, and made fallback messages more specific. [Details and validation](Documentation/RELEASE_v2.30.15.md).
+
+## v2.30.14
+
+Added saved Laptop performance mode (enabled by default), lighter host preview snapshots and cosmetic updates, more cooperative waveform decoding, and on-demand stem model loading/preparation. [Details and validation](Documentation/RELEASE_v2.30.14.md).
+
+## v2.30.13
+
+Search context menus no longer scan files on opening. Missing-result checks run in the background only on request. Removed forced row focus before opening deck/search menus. [Details and validation](Documentation/RELEASE_v2.30.13.md).
+
+## v2.30.12
+
+Fixed captured-audio FX Fade corruption on the Windows output route: Loop Out, LoopChop and both backspins now preserve PCM samples correctly on both decks. [Details and validation](Documentation/RELEASE_v2.30.12.md).
+
+## v2.30.11
+
+Added per-deck FX Fade pads: HP 8/16, LP 8/16, Loop Out, LoopChop, BSpin and BSpin+. Includes inline DJ controls, a two-deck pad window, mute/active indicators, smooth cancellation and pause/resume support. [Details and validation](Documentation/RELEASE_v2.30.11.md).
+
+## v2.30.10
+
+Added optional Smart DJ Mix: local beat analysis, pitch-preserving tempo matching in both deck directions, cue-aware beat alignment, selectable beat-length fades, early outro transitions and gradual tempo return. Uncertain or incompatible material uses a normal fade. [Details and validation](Documentation/RELEASE_v2.30.10.md).
+
+## v2.30.9
+
+Shared warm stem model, bounded persistent block cache, automatic queued-start preparation in DJ mode and cancellable preparation of next audio tracks. Includes the DJ-only console and independent audience visuals. [Details, timings and validation](Documentation/RELEASE_v2.30.9.md).
+
+## v2.30.8
+
+Added a DJ-only console with central stems/FX controls, shared music mixing controls and an independent DJ audience slideshow folder. [Details and validation](Documentation/RELEASE_v2.30.8.md).
+
+## v2.30.7
+
+Idle decks show the next song waveform and allow a start cue for Play or Fade Now. Queue scheduling follows the visible unplayed order after dragging songs. Routed audio starts at the explicit cue position. [Details and validation](Documentation/RELEASE_v2.30.7.md).
+
+## v2.30.6
+
+Added silent audience karaoke preview while music continues, with pause/resume, restart and return to normal performance. [Details and validation](Documentation/RELEASE_v2.30.6.md).
+
+## v2.30.5
+
+Skip Silence starts karaoke audio and video at the same explicit target. Fade Now ignores stale visual-clock end events, checks incoming audio output, and advances without jumping after a delayed UI tick. [Details and validation](Documentation/RELEASE_v2.30.5.md).
+
 ## v2.30
 
 Local drive browsing and drag-to-deck loading, background video preparation, improved audio buffering, manual crossfading, and on-the-fly multi-stem mute and solo. The Windows x64 ZIP bundles Live Stems. [All changes since v2.20](Documentation/RELEASE_v2.30.md).

@@ -99,6 +99,7 @@ public partial class AudienceWindow
 
     private void RefreshBroadcastBars(bool animate)
     {
+        if (_djAudienceMode) { VenueHeaderPanel.Visibility = QueueStatusPanel.Visibility = Visibility.Collapsed; return; }
         ApplyEnhancementTextStyles();
 
         var allowInformation = !_enhancementPlaybackActive && !_kamikazeVisible
@@ -114,7 +115,7 @@ public partial class AudienceWindow
 
     internal void ShowSingerCallUp(string singerName, string songText, TimeSpan duration, bool manual = false)
     {
-        if ((!manual && !_enhancementSettings.ShowSingerCallUp) || _enhancementPlaybackActive || _kamikazeVisible || (MusicVideoMedia.Source is not null && !_musicVideoShowSingers) || string.IsNullOrWhiteSpace(singerName)) return;
+        if (_djAudienceMode || (!manual && !_enhancementSettings.ShowSingerCallUp) || _enhancementPlaybackActive || _kamikazeVisible || (MusicVideoMedia.Source is not null && !_musicVideoShowSingers) || string.IsNullOrWhiteSpace(singerName)) return;
 
         ClearNowSinging();
         _callUpSinger = singerName.Trim();
@@ -141,7 +142,7 @@ public partial class AudienceWindow
 
     internal void ShowNowSinging(string singerName, string songText, TimeSpan duration)
     {
-        if (!_enhancementSettings.ShowNowSinging || string.IsNullOrWhiteSpace(singerName)) return;
+        if (_djAudienceMode || !_enhancementSettings.ShowNowSinging || string.IsNullOrWhiteSpace(singerName)) return;
 
         ClearSingerCallUp();
         _nowSinger = singerName.Trim();

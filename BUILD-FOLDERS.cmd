@@ -13,15 +13,18 @@ if errorlevel 1 goto FAILED
 dotnet "tests\VideoResponsivenessChecks\bin\Release\net10.0-windows\win-x64\VideoResponsivenessChecks.dll" "tests\VideoResponsivenessChecks\Fixtures\video.mp4" "tests\VideoResponsivenessChecks\Fixtures\audio.wav"
 if errorlevel 1 goto FAILED
 
-dotnet publish "src\HazzKaraokeHoster.App\HazzKaraokeHoster.App.csproj" -c Release -r win-x64 --self-contained true -m:1 --disable-build-servers -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false -o "RELEASE\HazzKaraokeHoster_v2.30_Folders"
+dotnet "tests\VideoResponsivenessChecks\bin\Release\net10.0-windows\win-x64\VideoResponsivenessChecks.dll" --handoff-checks "tests\VideoResponsivenessChecks\Fixtures\video.mp4" "%TEMP%\HazzHandoffChecks-%RANDOM%-%RANDOM%"
 if errorlevel 1 goto FAILED
-xcopy "Documentation\Templates\*" "RELEASE\HazzKaraokeHoster_v2.30_Folders\Templates\" /E /I /Y >nul
+
+dotnet publish "src\HazzKaraokeHoster.App\HazzKaraokeHoster.App.csproj" -c Release -r win-x64 --self-contained true -m:1 --disable-build-servers -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false -o "RELEASE\HazzKaraokeHoster_v2.30.15_Folders"
 if errorlevel 1 goto FAILED
-xcopy "%HAZZ_LIVE_STEMS_ENGINE%\*" "RELEASE\HazzKaraokeHoster_v2.30_Folders\LiveStems\" /E /I /Y >nul
+xcopy "Documentation\Templates\*" "RELEASE\HazzKaraokeHoster_v2.30.15_Folders\Templates\" /E /I /Y >nul
 if errorlevel 1 goto FAILED
-copy /Y "tools\LiveStems\live_stems.py" "RELEASE\HazzKaraokeHoster_v2.30_Folders\LiveStems\live_stems.py" >nul
+xcopy "%HAZZ_LIVE_STEMS_ENGINE%\*" "RELEASE\HazzKaraokeHoster_v2.30.15_Folders\LiveStems\" /E /I /Y >nul
 if errorlevel 1 goto FAILED
-echo Ready: RELEASE\HazzKaraokeHoster_v2.30_Folders\Hazz Karaoke Hoster.exe
+copy /Y "tools\LiveStems\live_stems.py" "RELEASE\HazzKaraokeHoster_v2.30.15_Folders\LiveStems\live_stems.py" >nul
+if errorlevel 1 goto FAILED
+echo Ready: RELEASE\HazzKaraokeHoster_v2.30.15_Folders\Hazz Karaoke Hoster.exe
 pause
 exit /b 0
 :MISSING_ENGINE

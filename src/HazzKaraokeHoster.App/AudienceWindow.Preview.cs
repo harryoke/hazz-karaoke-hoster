@@ -1,9 +1,10 @@
-﻿using System.Windows;
+using System.Windows;
 
 namespace HazzKaraokeHoster.App;
 
 public partial class AudienceWindow
 {
+    private Size? _arrangedPreviewSize;
     private Size _previewSize = new(1280, 720);
     public FrameworkElement PreviewScene => Root;
     public FrameworkElement PreviewOverlays => AudienceOverlays;
@@ -19,11 +20,19 @@ public partial class AudienceWindow
             if (!IsVisible)
             {
                 var size = _previewSize;
-                Root.Width = size.Width; Root.Height = size.Height;
-                Root.Measure(size); Root.Arrange(new Rect(size)); Root.UpdateLayout();
-                LayoutScrollers(); FitSingerPanel();
+                if (_arrangedPreviewSize != size || !Root.IsMeasureValid || !Root.IsArrangeValid)
+                {
+                    Root.Width = size.Width; Root.Height = size.Height;
+                    Root.Measure(size); Root.Arrange(new Rect(size)); Root.UpdateLayout();
+                    LayoutScrollers(); FitSingerPanel();
+                    _arrangedPreviewSize = size;
+                }
             }
-            else if (Root.ActualWidth > 0 && Root.ActualHeight > 0) _previewSize = new(Root.ActualWidth, Root.ActualHeight);
+            else
+            {
+                _arrangedPreviewSize = null;
+                if (Root.ActualWidth > 0 && Root.ActualHeight > 0) _previewSize = new(Root.ActualWidth, Root.ActualHeight);
+            }
             _ticker.Start();
         }
         else if (!IsVisible) _ticker.Stop();

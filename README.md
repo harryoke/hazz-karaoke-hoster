@@ -1,6 +1,6 @@
 # Hazz Karaoke Hoster
 
-Current release: **v2.30**. [Changes since v2.20](Documentation/RELEASE_v2.30.md).
+Current release: **v2.30.15**. [Smart DJ analysis repair](Documentation/RELEASE_v2.30.15.md). [Laptop performance mode](Documentation/RELEASE_v2.30.14.md). [Right-click menu responsiveness](Documentation/RELEASE_v2.30.13.md). [Fixes for loop and backspin audio](Documentation/RELEASE_v2.30.12.md). [FX Fade pads for both music decks](Documentation/RELEASE_v2.30.11.md). [Changes since v2.20](Documentation/RELEASE_v2.30.md).
 
 Made For KJ/DJ's By A KJ/DJ
 
@@ -12,13 +12,13 @@ Hazz brings a karaoke player, singer rotation and two music decks into one conso
 
 *v1.7 Classic console shown with illustrative sample rows.*
 
-**[Download for Windows](https://github.com/harryoke/hazz-karaoke-hoster/releases/latest)** · **[Official website](https://harryoke.github.io/hazz-karaoke-hoster/)** · **[User guide](Documentation/V1_MANUAL.md)**
+**[Download for Windows](https://github.com/harryoke/hazz-karaoke-hoster/releases/latest)** · **[Official website](https://harryoke.github.io/hazz-karaoke-hoster/)** · **[User guide](Documentation/USER_GUIDE_v2.30.15.md)**
 
-## New in v2.30
+## New since v2.30
 
-Browse local drives and drag files onto the decks. Play both music decks and control the blend with a manual crossfader. Mute or solo multiple music stems while a track plays. The portable ZIP includes the offline Live Stems engine. Video preparation runs in the background and audio output requests more buffering.
+DJ-only console and independent audience slideshow; silent karaoke preview; waveform start cues and corrected queue ordering; shared/cached live stems; optional Smart DJ beatmatching and early outro transitions; eight FX Fade pads on each music deck; laptop performance mode; MPG compatibility and playback/menu maintenance fixes.
 
-[Read the v2.30 manual update](Documentation/Hazz_Karaoke_Hoster_v2.30_Manual_Update.pdf).
+Read the [comprehensive v2.30.15 instructions](Documentation/USER_GUIDE_v2.30.15.md), [changes since the last public release](Documentation/CHANGES_SINCE_v2.30.md), and [validation and limitations](Documentation/RELEASE_v2.30.15.md).
 
 ## Retained from v2.20
 

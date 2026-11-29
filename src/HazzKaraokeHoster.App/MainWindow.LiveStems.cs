@@ -10,6 +10,7 @@ public partial class MainWindow
 
     private void OpenLiveStems_Click(object sender, RoutedEventArgs e)
     {
+        WarmSharedStemEngine();
         if (_liveStemsWindow is not null)
         {
             if (_liveStemsWindow.WindowState == WindowState.Minimized) _liveStemsWindow.WindowState = WindowState.Normal;
@@ -31,7 +32,9 @@ public partial class MainWindow
         });
 
         var updates = new List<Action>();
-        void AddDeck(string name, RoutedMusicElement media)
+        // Ready-cue promotion swaps the physical MediaElement assigned to a deck.
+        // Resolve that field for every click and refresh, never capture the old player.
+        void AddDeck(string name, Func<RoutedMusicElement> currentMedia)
         {
             var group = new StackPanel { Margin = new Thickness(0, 10, 0, 8) };
             var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
@@ -48,16 +51,25 @@ public partial class MainWindow
                 var solo = new Button { Margin = new Thickness(0, 3, 0, 0), ToolTip = "Solo " + labels[index] };
                 System.Windows.Automation.AutomationProperties.SetName(mute, "Mute " + labels[index] + " on " + name);
                 System.Windows.Automation.AutomationProperties.SetName(solo, "Solo " + labels[index] + " on " + name);
-                mute.Click += (_, _) => media.SetStemMix(media.StemMuted ^ bit, 0);
-                solo.Click += (_, _) => media.SetStemMix(media.StemMuted, media.StemSolo ^ bit);
+                mute.Click += (_, _) =>
+                {
+                    var media = currentMedia();
+                    media.SetStemMix(media.StemMuted ^ bit, 0);
+                };
+                solo.Click += (_, _) =>
+                {
+                    var media = currentMedia();
+                    media.SetStemMix(media.StemMuted, media.StemSolo ^ bit);
+                };
                 switches.Add((bit, mute, solo));
                 part.Children.Add(mute); part.Children.Add(solo); row.Children.Add(part);
             }
             var reset = new Button { Content = "Restore original", Margin = new Thickness(0, 0, 0, 8), VerticalAlignment = VerticalAlignment.Center };
-            reset.Click += (_, _) => media.SetStemMix(0, 0);
+            reset.Click += (_, _) => currentMedia().SetStemMix(0, 0);
             row.Children.Add(reset); group.Children.Add(row); panel.Children.Add(group);
             updates.Add(() =>
             {
+                var media = currentMedia();
                 bool enabled = installed && media.CanUseStems;
                 if (enabled) media.WarmStems();
                 status.Text = name + " • " + (installed ? media.StemStatus : "Engine not installed");
@@ -71,8 +83,8 @@ public partial class MainWindow
             });
         }
 
-        AddDeck("Deck 1", DeckAMedia);
-        AddDeck("Deck 2", DeckBMedia);
+        AddDeck("Deck 1", () => DeckAMedia);
+        AddDeck("Deck 2", () => DeckBMedia);
         var window = _liveStemsWindow = new Window
         {
             Title = "Hazz • Live Stems", Width = 590, MinWidth = 430, MinHeight = 285,

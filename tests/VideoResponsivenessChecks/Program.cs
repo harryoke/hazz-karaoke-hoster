@@ -14,6 +14,13 @@ internal static class Program
     static async Task Until(Func<bool> ready,int ms=12000) { var watch=Stopwatch.StartNew();while(!ready() && watch.ElapsedMilliseconds<ms) await Task.Delay(50); if(!ready()) throw new Exception("Timed out waiting for video"); }
     [STAThread] static int Main(string[] args)
     {
+        if (args.Length == 3 && args[0] == "--beat-music-checks") return BeatMusicChecks.Run(args[1],args[2]);
+        if (args.Length == 3 && args[0] == "--fxfade-native-checks") return FxFadeMusicChecks.Native(args[1], args[2]);
+        if (args.Length == 3 && args[0] == "--fxfade-music-checks") return FxFadeMusicChecks.Run(args[1], args[2]);
+        if (args.Length == 2 && args[0] == "--fxfade-checks") return FxFadeChecks.Run(args[1]);
+        if (args.Length == 2 && args[0] == "--beat-checks") return BeatMixChecks.Run(args[1]);
+        if (args.Length == 3 && args[0] == "--handoff-checks") return PlaybackHandoffChecks.Run(args[1], args[2]);
+        if (args.Length == 3 && args[0] == "--legacy-mpeg") return LegacyMpegChecks.Run(args[1], args[2]);
         if (args.Length == 3 && args[0] == "--live-stems")
         {
             Task.Run(() => LiveStemChecks.Run(args[1..])).GetAwaiter().GetResult();
@@ -107,3 +114,4 @@ internal static class Program
         return app.Run();
     }
 }
+

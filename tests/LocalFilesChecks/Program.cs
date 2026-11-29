@@ -15,6 +15,9 @@ class Check
  }
  static async Task Run(string root)
  {
+  await StemBindingChecks.Run(Require);
+  KaraokePreviewChecks.Run(Require);
+  MusicCueChecks.Run(Require);
   Directory.CreateDirectory(root);Directory.CreateDirectory(Path.Combine(root,"B folder"));Directory.CreateDirectory(Path.Combine(root,"A folder"));
   foreach(string name in new[]{"Artist - Song.MP3","video.mp4","karaoke.cdg","karaoke.zip","notes.txt","audio.flac"})File.WriteAllText(Path.Combine(root,name),"fixture");
   Require(LocalFileCatalog.Folders(root,CancellationToken.None).Select(Path.GetFileName).SequenceEqual(new[]{"A folder","B folder"}),"folder tree sorts child folders without recursively scanning their contents");

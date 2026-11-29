@@ -117,6 +117,7 @@ public partial class MainWindow
         var ready = MediaFor(deck);
         // Keep controls attached to their deck when the preloaded player is promoted.
         (ready.Effects, previous.Effects) = (previous.Effects, ready.Effects);
+        (ready.FadeFx, previous.FadeFx) = (previous.FadeFx, ready.FadeFx);
         ready.Position = TimeSpan.Zero;
         ready.IsMuted = false;
         _cueGeneration++;

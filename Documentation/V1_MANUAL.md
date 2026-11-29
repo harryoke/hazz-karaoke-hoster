@@ -1,3 +1,9 @@
+# Current instructions — v2.30.15
+
+Read [the comprehensive v2.30.15 user guide](USER_GUIDE_v2.30.15.md) first. The older instructions below are retained as historical reference; current installation, laptop, stems, Smart DJ and FX Fade instructions take precedence. The current supported download is the complete Windows folder ZIP.
+
+---
+
 Latest additions: [v2.20 included Halloween audience bezel sample](RELEASE_v2.20.md).
 
 Current release: **v2.30**. Earlier feature instructions below are retained for reference.

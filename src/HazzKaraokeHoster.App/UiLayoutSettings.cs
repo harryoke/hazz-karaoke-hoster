@@ -11,6 +11,11 @@ internal sealed class UiLayoutSettings
     public Dictionary<string, HazzKaraokeHoster.Core.Models.TextStrokeSettings> AudienceTextStrokes { get; set; } = new();
     public string KamikazeFolderPath { get; set; } = string.Empty;
     public Dictionary<string, SingerColumnWidth> SingerColumns { get; set; } = new();
+    public bool SmartDjMixEnabled { get; set; }
+    public int SmartDjMixBeats { get; set; } = 16;
+    public bool AutoPrepareQueuedStems { get; set; } = true;
+    public string DjAudienceFolderPath { get; set; } = string.Empty;
+    public bool DjSlideshowEnabled { get; set; } = true;
     public string ConsoleSkin { get; set; } = "Classic";
     public double HostTextScale { get; set; } = 1;
     public bool UseLibVlcAudienceVideo { get; set; }
@@ -194,6 +199,12 @@ internal static class UiLayoutSettingsStore
         // Preserve every field, including options written by a newer build.
         var document = JsonSerializer.SerializeToNode(LoadFrom(path))!.AsObject();
         document["ConsoleSkin"] = skin;
+        if (skin == "DJ")
+        {
+            document["KaraokeOnlyMode"] = false;
+            document["KaraokeFocusMode"] = false;
+            document["SingleDeckMode"] = false;
+        }
         WriteAtomic(path, document.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 

@@ -8,4 +8,7 @@
 <Page Include="../../src/HazzKaraokeHoster.App/LocalFilesWindow.xaml" Link="LocalFilesWindow.xaml"/>
 <Compile Include="../../src/HazzKaraokeHoster.App/MainWindow.LocalFiles.cs" Link="MainWindow.LocalFiles.cs"/>
 <Compile Include="../../src/HazzKaraokeHoster.App/MusicQueueItem.cs" Link="MusicQueueItem.cs"/>
+<Compile Include="../../src/HazzKaraokeHoster.App/MainWindow.LiveStems.cs" Link="MainWindow.LiveStems.cs"/>
+<Compile Include="../../src/HazzKaraokeHoster.App/MainWindow.KaraokePreview.cs" Link="MainWindow.KaraokePreview.cs"/>
+<Compile Include="../../src/HazzKaraokeHoster.App/MusicDeckCue.cs" Link="MusicDeckCue.cs"/>
 </ItemGroup></Project>

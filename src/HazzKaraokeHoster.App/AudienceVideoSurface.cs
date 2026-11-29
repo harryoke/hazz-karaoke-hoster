@@ -33,7 +33,7 @@ public sealed class AudienceVideoSurface : Grid
     public bool StretchToFill
     {
         get => _stretchToFill;
-        set { _stretchToFill = value; ApplySizing(); }
+        set { if (_stretchToFill != value) { _stretchToFill = value; ApplySizing(); } }
     }
     private void ApplySizing()
     {

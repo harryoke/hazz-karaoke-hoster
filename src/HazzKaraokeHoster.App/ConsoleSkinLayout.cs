@@ -18,8 +18,13 @@ internal sealed class ConsoleSkinLayout
     private readonly Dictionary<string, object> _brushes = new();
     private readonly Brush _background;
     private readonly FontFamily _font;
+    private readonly Border _automation;
+    private readonly Panel _automationHome;
+    private readonly Grid _dj;
+    private readonly Grid _djAutomation;
 
-    internal static string Normalize(string? name) => name is not null && (name is "Midnight" or "Copper" or "Daylight" || ConsoleTextureSkins.Contains(name)) ? name : "Classic";
+
+    internal static string Normalize(string? name) => name is not null && (name is "Midnight" or "Copper" or "Daylight" or "DJ" || ConsoleTextureSkins.Contains(name)) ? name : "Classic";
 
     internal ConsoleSkinLayout(Window window)
     {
@@ -27,6 +32,10 @@ internal sealed class ConsoleSkinLayout
         _workspace = Find<Grid>("DeckWorkspaceGrid");
         _a = Find<Grid>("MusicDeckAPanel"); _b = Find<Grid>("MusicDeckBPanel");
         _karaoke = Find<Grid>("KaraokeWorkspace");
+        _automation = Find<Border>("MusicAutomationPanel");
+        _automationHome = (Panel)_automation.Parent;
+        _dj = Find<Grid>("DjWorkspace");
+        _djAutomation = Find<Grid>("DjAutomationHost");
         _background = window.Background; _font = window.FontFamily;
         foreach (var grid in new[] { _workspace, _a, _b })
         {
@@ -71,6 +80,14 @@ internal sealed class ConsoleSkinLayout
     internal void Apply(string skin, bool karaokeOnly, bool singleDeck)
     {
         skin = Normalize(skin);
+        if (_automation.Parent is Panel parent && !ReferenceEquals(parent, _automationHome))
+        {
+            parent.Children.Remove(_automation);
+            _automationHome.Children.Add(_automation);
+        }
+        Grid.SetRow(_automation, 4);
+        _karaoke.Visibility = Visibility.Visible;
+        _dj.Visibility = Visibility.Collapsed;
         _workspace.RowDefinitions.Clear(); _a.ColumnDefinitions.Clear(); _b.ColumnDefinitions.Clear();
         foreach (var restore in _restore) restore();
         foreach (var pair in _brushes) _window.Resources[pair.Key] = pair.Value;
@@ -97,7 +114,19 @@ internal sealed class ConsoleSkinLayout
             if (ConsoleTextureSkins.IsLight(skin)) ApplyDaylightBrushes();
             ConsoleTextureSkins.Apply(_window, skin);
         }
-        if (skin == "Midnight" && !karaokeOnly)
+        if (skin == "DJ")
+        {
+            _karaoke.Visibility = Visibility.Collapsed;
+            _dj.Visibility = Visibility.Visible;
+            Place(_dj, 0, 2);
+            _workspace.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            _workspace.ColumnDefinitions[2].Width = new GridLength(1.25, GridUnitType.Star);
+            _workspace.ColumnDefinitions[4].Width = new GridLength(1, GridUnitType.Star);
+            _automationHome.Children.Remove(_automation);
+            _djAutomation.Children.Add(_automation);
+            Grid.SetRow(_automation, 0);
+        }
+        else if (skin == "Midnight" && !karaokeOnly)
         {
             _workspace.ColumnDefinitions[0].Width = new GridLength(1.12, GridUnitType.Star);
             _workspace.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);

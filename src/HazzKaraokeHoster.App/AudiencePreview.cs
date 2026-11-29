@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -19,6 +19,7 @@ public sealed class AudiencePreview : Grid, IDisposable
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private AudienceWindow? _audience;
     private bool _playing, _disposed;
+    private Window? _host;
     public Func<AudienceWindow>? GetAudience { get; set; }
     public AudiencePreview()
     {
@@ -28,10 +29,36 @@ public sealed class AudiencePreview : Grid, IDisposable
         _scene.Children.Add(_overlay);
         Children.Add(_scene);
         _timer.Tick += (_, _) => RefreshSafe();
-        Loaded += (_, _) => { if (!_disposed && IsVisible) { _timer.Start(); RefreshSafe(); } };
-        IsVisibleChanged += (_, _) => { if (IsVisible && !_disposed) _timer.Start(); else Suspend(); };
-        Unloaded += (_, _) => Suspend();
+        Loaded += (_, _) =>
+        {
+            _host = Window.GetWindow(this);
+            if (_host is not null) _host.StateChanged += HostStateChanged;
+            UpdateRunning();
+        };
+        IsVisibleChanged += (_, _) => UpdateRunning();
+        Unloaded += (_, _) => DetachHost();
     }
+    private void HostStateChanged(object? sender, EventArgs e) => UpdateRunning();
+
+    private void UpdateRunning()
+    {
+        if (_disposed || !IsLoaded || !IsVisible || _host?.WindowState == WindowState.Minimized)
+        {
+            Suspend();
+            return;
+        }
+        if (_timer.IsEnabled) return;
+        _timer.Start();
+        RefreshSafe();
+    }
+
+    private void DetachHost()
+    {
+        if (_host is not null) _host.StateChanged -= HostStateChanged;
+        _host = null;
+        Suspend();
+    }
+
     private void Suspend()
     {
         _timer.Stop();
@@ -48,6 +75,7 @@ public sealed class AudiencePreview : Grid, IDisposable
     private void RefreshSafe()
     {
         if (_disposed || !IsVisible || GetAudience is null) return;
+        _timer.Interval = TimeSpan.FromMilliseconds(PerformanceProfile.PreviewMilliseconds);
         try { Refresh(); }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -58,7 +86,7 @@ public sealed class AudiencePreview : Grid, IDisposable
     }
     public void Refresh()
     {
-        if (_disposed || GetAudience is null) return;
+        if (_disposed || GetAudience is null || _host?.WindowState == WindowState.Minimized) return;
         var audience = GetAudience();
         if (_audience != audience)
         {
@@ -80,8 +108,8 @@ public sealed class AudiencePreview : Grid, IDisposable
         _scene.Width = width; _scene.Height = width / ratio;
         // Do not attach a live brush of another Window to the host render tree.
         // Snapshot at a bounded size; the host GPU only receives a bitmap.
-        var pixelWidth = Math.Clamp((int)Math.Ceiling(width), 1, 960);
-        var pixelHeight = Math.Clamp((int)Math.Ceiling(pixelWidth / ratio), 1, 540);
+        var pixelWidth = Math.Clamp((int)Math.Ceiling(width), 1, PerformanceProfile.PreviewWidth);
+        var pixelHeight = Math.Clamp((int)Math.Ceiling(pixelWidth / ratio), 1, PerformanceProfile.PreviewHeight);
         var playback = audience.PreviewVideo;
         var backgroundVideo = playback.Surface?.Source is null ? audience.PreviewBackgroundVideo : null;
         var mediaSource = playback.Surface?.Source ?? backgroundVideo?.Source;
@@ -118,7 +146,8 @@ public sealed class AudiencePreview : Grid, IDisposable
         var playing = backgroundVideo is not null || playback.Playing;
         var changed = _video.Source != mediaSource;
         if (changed) _video.Source = mediaSource;
-        if (changed || !playing || Math.Abs((_video.Position - position).TotalMilliseconds) > 300)
+        // A paused preview only needs a seek when the host position actually moved.
+        if (changed || Math.Abs((_video.Position - position).TotalMilliseconds) > (playing ? 300 : 20))
             _video.Position = position;
         if (changed || _playing != playing)
         {
@@ -158,5 +187,5 @@ public sealed class AudiencePreview : Grid, IDisposable
             if (!_scene.Children.Contains(_overlay)) _scene.Children.Add(_overlay);
         }
     }
-    public void Dispose() { if (_disposed) return; _disposed = true; Suspend(); }
+    public void Dispose() { if (_disposed) return; _disposed = true; DetachHost(); }
 }

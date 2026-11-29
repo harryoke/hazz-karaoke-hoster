@@ -24,12 +24,12 @@ public sealed class MusicWaveform : FrameworkElement
     public MusicWaveform()
     {
         Height = 48; MinHeight = 32; Cursor = Cursors.Hand;
-        ToolTip = "Real audio waveform. Click to seek; the position slider also supports keyboard seeking.";
+        ToolTip = "Real audio waveform. Click to set the queued start point, or seek a playing track; the position slider also supports keyboard seeking.";
         Unloaded += (_, _) => _decode?.Cancel();
         Loaded += (_, _) => { if (_peaks is null) LoadWaveform(); };
         MouseLeftButtonDown += (_, e) =>
         {
-            if (ActualWidth > 0 && _peaks is not null)
+            if (ActualWidth > 0 && !string.IsNullOrEmpty(FilePath))
                 SeekRequested?.Invoke(Math.Clamp(e.GetPosition(this).X / ActualWidth, 0, 1));
             e.Handled = true;
         };
@@ -86,7 +86,7 @@ public sealed class MusicWaveform : FrameworkElement
                     if (float.IsFinite(value)) peaks[bucket] = Math.Max(peaks[bucket], Math.Min(1, value));
                 }
                 // Yield regularly: overview generation must not monopolise a laptop CPU during a show.
-                if (++blocks % 16 == 0) await Task.Delay(2, token).ConfigureAwait(false);
+                if (++blocks % (PerformanceProfile.Laptop ? 4 : 16) == 0) await Task.Delay(PerformanceProfile.Laptop ? 4 : 2, token).ConfigureAwait(false);
             }
             token.ThrowIfCancellationRequested();
             Cache[key] = peaks; CacheOrder.Enqueue(key);

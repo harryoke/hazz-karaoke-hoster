@@ -65,6 +65,15 @@ internal static class Program
                         var native=(LibVLCSharp.Shared.MediaPlayer)typeof(AudienceVideoSurface).GetField("_player",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(mirror)!;
                         Check(native.Mute,"preview VLC layer is silent");
                     }
+                    var mirrorField = typeof(AudiencePreview).GetField("_video", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+                    host.WindowState = WindowState.Minimized;
+                    await Task.Delay(400);
+                    Check(mirrorField.GetValue(preview) is null && video.Position > TimeSpan.FromSeconds(10),
+                        "minimizing releases only the preview decoder");
+                    host.WindowState = WindowState.Normal;
+                    await Task.Delay(1000);
+                    Check(mirrorField.GetValue(preview) is AudienceVideoSurface resumed && resumed.Source == video.Source,
+                        "restoring the host reconnects the preview");
                     preview.Dispose();host.Close();
                 }
                 if (!AudienceVideoSurface.WindowsRequested)

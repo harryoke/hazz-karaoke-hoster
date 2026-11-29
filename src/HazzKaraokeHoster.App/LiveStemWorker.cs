@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 using HazzKaraokeHoster.Playback;
 using NAudio.Wave;
@@ -11,100 +10,81 @@ internal static class LiveStemWorker
     internal static string EngineDirectory => Path.Combine(AppContext.BaseDirectory, "LiveStems");
     internal static bool Available => HasEngine(EngineDirectory);
     private static bool HasEngine(string engine) => File.Exists(Path.Combine(engine, "python", "python.exe")) &&
-        File.Exists(Path.Combine(engine, "live_stems.py")) &&
-        File.Exists(Path.Combine(engine, "hdemucs_high_trained.pt"));
-
+        File.Exists(Path.Combine(engine, "live_stems.py")) && File.Exists(Path.Combine(engine, "hdemucs_high_trained.pt"));
+    internal static async Task WarmAsync(CancellationToken token = default, string? engineDirectory = null)
+    {
+        var engine = engineDirectory ?? EngineDirectory;
+        if (HasEngine(engine)) await LiveStemEngine.WarmAsync(engine, token).ConfigureAwait(false);
+    }
     internal static async Task RunAsync(string path, LiveStemSampleProvider sink, CancellationToken token, string? engineDirectory = null)
     {
         token.ThrowIfCancellationRequested();
         var engine = engineDirectory ?? EngineDirectory;
-        if (!HasEngine(engine)) throw new InvalidOperationException("Install the optional Live Stems engine beside Hazz.");
-        var start = new ProcessStartInfo(Path.Combine(engine, "python", "python.exe"))
-        {
-            UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = engine,
-            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
-        };
-        start.ArgumentList.Add("-B");
-        start.ArgumentList.Add(Path.Combine(engine, "live_stems.py"));
-        using var process = Process.Start(start) ?? throw new IOException("Could not start the Live Stems engine.");
-        try { process.PriorityClass = ProcessPriorityClass.BelowNormal; } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
-        void StopProcess()
-        {
-            try { if (!process.HasExited) process.Kill(); }
-            catch (InvalidOperationException) { }
-            catch (System.ComponentModel.Win32Exception) { }
-        }
-        using var registration = token.Register(StopProcess);
-        var error = process.StandardError.ReadToEndAsync();
+        if (!HasEngine(engine)) throw new InvalidOperationException("Install the LiveStems engine beside Hazz.");
+        var identity = LiveStemCache.Identity(path);
+        using var decoder = new SequentialStereoDecoder(path);
+        var work = new float[(LiveStemBlock.BlockFrames + LiveStemBlock.Rate) * 2];
+        var payload = new byte[work.Length * 4];
+        var blocks = new SortedDictionary<long, LiveStemBlock>();
+        long eof = long.MaxValue;
         try
         {
-            var input = process.StandardInput.BaseStream;
-            var output = process.StandardOutput.BaseStream;
-            var header = new byte[4];
-            await output.ReadExactlyAsync(header, token).AsTask().WaitAsync(TimeSpan.FromSeconds(45), token).ConfigureAwait(false);
-            if (!header.AsSpan().SequenceEqual("HST1"u8)) throw new InvalidDataException("Unexpected Live Stems engine protocol.");
-
-            using var decoder = new SequentialStereoDecoder(path);
-            var blockSize = LiveStemBlock.BlockFrames;
-            const int context = LiveStemBlock.Rate / 2;
-            var work = new float[(blockSize + 2 * context) * 2];
-            var payload = new byte[work.Length * sizeof(float)];
-            var result = new byte[payload.Length * 4];
-            var blocks = new SortedDictionary<long, LiveStemBlock>();
-            long eof = long.MaxValue;
             while (!token.IsCancellationRequested)
             {
-                var current = sink.Playhead / blockSize * blockSize;
-                // Keep only a bounded rolling window and prioritize the current playhead after seeking.
-                foreach (long key in blocks.Keys.Where(k => k < current - blockSize || k > current + 3L * blockSize).ToArray())
-                    blocks.Remove(key);
-                var next = current;
-                while (blocks.ContainsKey(next)) next += blockSize;
-                if (next >= eof || next > current + 3L * blockSize || sink.Mask is 0 or 15)
+                long current = sink.Playhead / LiveStemBlock.BlockFrames * LiveStemBlock.BlockFrames;
+                foreach (long key in blocks.Keys.Where(k => k < current - LiveStemBlock.BlockFrames || k > current + 3L * LiveStemBlock.BlockFrames).ToArray()) blocks.Remove(key);
+                long next = current;
+                while (blocks.ContainsKey(next)) next += LiveStemBlock.BlockFrames;
+                if (next >= eof || next > current + 3L * LiveStemBlock.BlockFrames || sink.Mask is 0 or 15)
                 {
-                    await Task.Delay(80, token).ConfigureAwait(false);
-                    continue;
+                    await Task.Delay(sink.Mask is 0 or 15 ? 250 : 60, token).ConfigureAwait(false); continue;
                 }
-
-                long left = Math.Max(0, next - context);
-                var prefix = (int)(next - left);
-                int frames = decoder.ReadAt(left, work, token) / 2;
-                var keep = Math.Min(blockSize, frames - prefix);
-                if (keep <= 0) { eof = Math.Min(eof, next); continue; }
-                if (keep < blockSize) eof = Math.Min(eof, next + keep);
-
-                BitConverter.TryWriteBytes(header, frames);
-                int byteCount = frames * 2 * sizeof(float);
-                MemoryMarshal.AsBytes(work.AsSpan(0, frames * 2)).CopyTo(payload);
-                using var budget = CancellationTokenSource.CreateLinkedTokenSource(token);
-                budget.CancelAfter(TimeSpan.FromSeconds(30));
-                using var killOnTimeout = budget.Token.Register(StopProcess);
-                await input.WriteAsync(header, budget.Token).ConfigureAwait(false);
-                await input.WriteAsync(payload.AsMemory(0, byteCount), budget.Token).ConfigureAwait(false);
-                await input.FlushAsync(budget.Token).ConfigureAwait(false);
-                await output.ReadExactlyAsync(result.AsMemory(0, byteCount * 4), budget.Token).ConfigureAwait(false);
-                var samples = new float[keep * 2 * 4];
-                for (int stem = 0; stem < 4; stem++)
-                    Buffer.BlockCopy(result, (stem * frames + prefix) * 2 * sizeof(float),
-                        samples, stem * keep * 2 * sizeof(float), keep * 2 * sizeof(float));
-                blocks[next] = new LiveStemBlock(next, keep, samples);
+                var block = LiveStemCache.Read(identity, next);
+                if (block is null)
+                    block = await DecodeBlock(engine, identity, next, decoder, work, payload, token).ConfigureAwait(false);
+                if (block is null) { eof = Math.Min(eof, next); continue; }
+                if (block.Frames < LiveStemBlock.BlockFrames) eof = Math.Min(eof, next + block.Frames);
+                blocks[next] = block;
                 sink.Publish(blocks.Values.ToArray());
             }
         }
-        catch (EndOfStreamException)
+        finally { sink.Publish([]); }
+    }
+    internal static Task PrepareAsync(string path, TimeSpan start, IProgress<TimeSpan>? progress, CancellationToken token, string? engineDirectory = null)
+        => PrepareRangeAsync(path, start, progress, token, engineDirectory, int.MaxValue);
+    internal static Task PrepareStartAsync(string path, TimeSpan start, CancellationToken token, string? engineDirectory = null)
+        => PrepareRangeAsync(path, start, null, token, engineDirectory, 3);
+    private static async Task PrepareRangeAsync(string path, TimeSpan start, IProgress<TimeSpan>? progress, CancellationToken token, string? engineDirectory, int maxBlocks)
+    {
+        var engine = engineDirectory ?? EngineDirectory;
+        if (!HasEngine(engine)) throw new InvalidOperationException("Install the LiveStems engine beside Hazz.");
+        var identity = LiveStemCache.Identity(path);
+        using var decoder = new SequentialStereoDecoder(path);
+        var work = new float[(LiveStemBlock.BlockFrames + LiveStemBlock.Rate) * 2];
+        var payload = new byte[work.Length * 4];
+        long next = Math.Max(0, (long)(start.TotalSeconds * LiveStemBlock.Rate)) / LiveStemBlock.BlockFrames * LiveStemBlock.BlockFrames;
+        for (int prepared = 0; prepared < maxBlocks; prepared++)
         {
-            StopProcess();
-            var message = await error.ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            throw new IOException(string.IsNullOrWhiteSpace(message) ? "Live Stems worker exited." : message.Trim()[..Math.Min(240, message.Trim().Length)]);
+            var block = LiveStemCache.Read(identity, next) ?? await DecodeBlock(engine, identity, next, decoder, work, payload, token).ConfigureAwait(false);
+            if (block is null) break;
+            progress?.Report(TimeSpan.FromSeconds((next + block.Frames) / (double)LiveStemBlock.Rate));
+            if (block.Frames < LiveStemBlock.BlockFrames) break;
+            next += LiveStemBlock.BlockFrames;
+            // Live deck requests get a turn between preparation blocks.
+            await Task.Delay(40, token).ConfigureAwait(false);
         }
-        finally
-        {
-            StopProcess();
-            await process.WaitForExitAsync().ConfigureAwait(false);
-            await error.ConfigureAwait(false);
-            sink.Publish([]);
-        }
+    }
+    private static async Task<LiveStemBlock?> DecodeBlock(string engine, string identity, long next, SequentialStereoDecoder decoder, float[] work, byte[] payload, CancellationToken token)
+    {
+        const int context = LiveStemBlock.Rate / 2;
+        long left = Math.Max(0, next - context);
+        int prefix = (int)(next - left);
+        int frames = decoder.ReadAt(left, work, token) / 2;
+        int keep = Math.Min(LiveStemBlock.BlockFrames, frames - prefix);
+        if (keep <= 0) return null;
+        MemoryMarshal.AsBytes(work.AsSpan(0, frames * 2)).CopyTo(payload);
+        return await LiveStemEngine.ComputeAsync(engine, identity, next, frames, prefix, keep, payload, token).ConfigureAwait(false);
     }
 
     // Read sequentially from the start for sample alignment, even with compressed

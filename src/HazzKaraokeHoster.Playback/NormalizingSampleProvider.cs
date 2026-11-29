@@ -32,6 +32,16 @@ public sealed class NormalizingSampleProvider : ISampleProvider
     {
         var read = _source.Read(buffer, offset, count);
         var enabled = AudioNormalization.Enabled;
+        // At unity there is no gain to ramp out. Sanitize the samples without
+        // calculating RMS, peaks or a limiter for an inactive effect.
+        if (!enabled && Math.Abs(_gain * _limiter - 1) < 0.0001)
+        {
+            _energy = 0;
+            _gain = _limiter = 1;
+            for (var i = offset; i < offset + read; i++)
+                if (!float.IsFinite(buffer[i])) buffer[i] = 0;
+            return read;
+        }
         var target = Math.Pow(10, AudioNormalization.TargetDb / 20);
         var channels = WaveFormat.Channels;
         var maxGain = Math.Pow(10, AudioNormalization.MaxBoostDb / 20);

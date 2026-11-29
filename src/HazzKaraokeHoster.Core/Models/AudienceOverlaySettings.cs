@@ -5,6 +5,7 @@ public enum OverlayPosition {
 
 public sealed class AudienceOverlaySettings
 {
+    public bool DjMode { get; set; }
     public CdgPresentationSettings CdgPresentation { get; set; } = new();
     public Dictionary<string, TextStrokeSettings> TextStrokes { get; set; } = new();
     public bool MusicVideoShowLogo { get; set; } = false;

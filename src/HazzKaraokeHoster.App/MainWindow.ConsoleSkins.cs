@@ -12,12 +12,27 @@ public partial class MainWindow
     private void ConsoleSkin_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not MenuItem item) return;
+        var nextSkin = ConsoleSkinLayout.Normalize(item.Tag?.ToString());
+        if (nextSkin == "DJ" && (_karaokePlaying || _karaokePaused || _karaokePresentationActive || _karaokeStartInProgress || _karaokeLoadInProgress))
+        {
+            item.IsChecked = false;
+            SearchStatus.Text = "Stop the karaoke performance before switching to DJ only.";
+            return;
+        }
+        if (nextSkin == "DJ")
+        {
+            EndKaraokePreview();
+            SetKaraokeOnlyMode(false, stopMusic: false, saveImmediately: false);
+            SetKaraokeFocusMode(false, stopDeck2: false, saveImmediately: false);
+            SetSingleDeckMode(false, stopDeck2: false, saveImmediately: false);
+            if (!IsMusicSearchMode) { _searchMediaKind = "Music"; UpdateSearchModeUi(); _ = RunSearchAsync(); }
+        }
         if (_consoleSkin == "Classic")
         {
             RememberClassicWidths();
             _consoleSkinLayout = new ConsoleSkinLayout(this);
         }
-        _consoleSkin = ConsoleSkinLayout.Normalize(item.Tag?.ToString());
+        _consoleSkin = nextSkin;
         ApplyConsoleSkinLayout();
         ClampFixedRowsToViewport();
         // A console-only choice must never serialize audience controls. They
@@ -43,13 +58,14 @@ public partial class MainWindow
         _consoleSkinLayout.Apply(_consoleSkin, _karaokeOnlyMode, _singleDeckMode);
         foreach (var child in ConsoleSkinMenu.Items)
             if (child is MenuItem item) item.IsChecked = (string)item.Tag == _consoleSkin;
+        ApplyDjConsole();
         PositionSkinSearch();
     }
 
     private void PositionSkinSearch()
     {
         if (SearchResultsOverlay == null) return;
-        var target = IsMusicSearchMode || _karaokeOnlyMode ? KaraokeWorkspace : MusicDeckAPanel;
+        var target = IsDjOnly ? DjWorkspace : IsMusicSearchMode || _karaokeOnlyMode ? KaraokeWorkspace : MusicDeckAPanel;
         Grid.SetColumn(SearchResultsOverlay, Grid.GetColumn(target));
         Grid.SetRow(SearchResultsOverlay, Grid.GetRow(target));
         Grid.SetColumnSpan(SearchResultsOverlay, Grid.GetColumnSpan(target));

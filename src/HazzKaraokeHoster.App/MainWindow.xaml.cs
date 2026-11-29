@@ -43,7 +43,8 @@ public partial class MainWindow : Window
     private RealtimePitchAudioPlayer _pitchAudio = new();
     private readonly ObservableCollection<SingerQueueEntry> _queue = new();
     private readonly CancellationTokenSource _lifetime = new();
-    private readonly DispatcherTimer _karaokeVisualTimer = new() { Interval = TimeSpan.FromMilliseconds(15) };
+    private readonly DispatcherTimer _karaokeVisualTimer = new();
+    private DateTime _lastQueueEstimateUpdateUtc;
     private readonly DispatcherTimer _musicAutomationTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly DispatcherTimer _deckLedTimer = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly byte[] _cdgFrameBuffer = new byte[CdgDecoder.Width * CdgDecoder.Height * 4];
@@ -170,6 +171,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitializePerformanceProfile();
         InitializeLocalFileDrops();
         DeckAWaveform.SeekRequested += fraction => SeekMusicDeckFraction(MusicDeckId.Deck1, fraction);
         DeckBWaveform.SeekRequested += fraction => SeekMusicDeckFraction(MusicDeckId.Deck2, fraction);
@@ -253,14 +255,22 @@ public partial class MainWindow : Window
 
         Closing += MainWindow_Closing;
 
+        KaraokeMedia.MediaOpened += (_, _) => _karaokeOpenedSource = KaraokeMedia.Source;
         KaraokeMedia.MediaEnded += async (_, _) => await RunLiveOperationSafeAsync("KARAOKE COMPLETION", KaraokeCompletedAsync);
         KaraokeMedia.MediaFailed += (_, e) =>
         {
+            if (_karaokePreviewActive)
+            {
+                EndKaraokePreview();
+                SearchStatus.Text = "Karaoke preview failed: " + e.ErrorException?.Message;
+                return;
+            }
             CloseTempoEditor();
             SetKaraokeTempo(1);
             BrokenMediaRegistry.Mark(_karaokePackage?.SourcePath, e.ErrorException?.Message ?? "Karaoke playback failed");
             _pitchAudio.Stop();
             _karaokePlaying = false;
+            _karaokeVisualTimer.Stop();
             _karaokePaused = false;
             if (KaraokePauseButton is not null) KaraokePauseButton.Content = "Ⅱ PAUSE";
             _karaokePresentationActive = false;
@@ -555,6 +565,13 @@ public partial class MainWindow : Window
 
         ApplyKaraokeMusicAction(settings.KaraokeMusicAction);
         _consoleSkin = ConsoleSkinLayout.Normalize(settings.ConsoleSkin);
+        _smartDjEnabled = settings.SmartDjMixEnabled;
+        _smartDjBeats = settings.SmartDjMixBeats is 4 or 8 or 16 or 32 ? settings.SmartDjMixBeats : 16;
+        _updatingSmartDj = true; SmartDjMixCheck.IsChecked = _smartDjEnabled; _updatingSmartDj = false;
+        SmartDjMixStatus.Visibility = _smartDjEnabled ? Visibility.Visible : Visibility.Collapsed;
+        _autoPrepareQueuedStems = settings.AutoPrepareQueuedStems;
+        _djAudienceFolder = settings.DjAudienceFolderPath ?? string.Empty;
+        _djSlideshowEnabled = settings.DjSlideshowEnabled;
         _fairRotation = settings.AutomaticRotation;
         _fairPrimary = settings.RotationPrimary;
         _newcomerPlacement = settings.NewcomerPlacement;
@@ -582,11 +599,11 @@ public partial class MainWindow : Window
         MainRightColumn.Width = new GridLength(Math.Clamp(settings.RightColumnWeight, 0.05, 10), GridUnitType.Star);
         _lastPreviewHeight = 120;
         SetPreviewVisible(settings.PreviewVisible);
-        SetKaraokeOnlyMode(settings.KaraokeOnlyMode, stopMusic: false, saveImmediately: false);
+        SetKaraokeOnlyMode(settings.KaraokeOnlyMode && !IsDjOnly, stopMusic: false, saveImmediately: false);
         _deckBPlayerHeightBeforeSideList = Math.Max(145, settings.DeckBPlayerHeight);
         _sideFolderBrowserVisible = settings.MusicSideListVirtualFoldersVisible;
-        SetSingleDeckMode(settings.SingleDeckMode || settings.KaraokeFocusMode, stopDeck2: false, saveImmediately: false);
-        SetKaraokeFocusMode(settings.KaraokeFocusMode, stopDeck2: false, saveImmediately: false);
+        SetSingleDeckMode((settings.SingleDeckMode || settings.KaraokeFocusMode) && !IsDjOnly, stopDeck2: false, saveImmediately: false);
+        SetKaraokeFocusMode(settings.KaraokeFocusMode && !IsDjOnly, stopDeck2: false, saveImmediately: false);
         ClampFixedRowsToViewport();
         BackgroundGifSpeedSlider.Value = double.IsFinite(settings.AudienceBackgroundGifSpeed) ? Math.Clamp(settings.AudienceBackgroundGifSpeed, 0.25, 4) : 1;
         SelectComboItemByContent(BackgroundStretchCombo, DisplayBackgroundStretch(settings.AudienceBackgroundStretchMode), "Fit");
@@ -660,6 +677,7 @@ public partial class MainWindow : Window
         SelectComboItemByContent(KamikazeSizeCombo, Math.Clamp(settings.AudienceKamikazeFontSize, 48, 128).ToString("0"), "84");
         UpdateAudienceArtworkLabels();
         UpdateAudienceColorButtons();
+        ApplyConsoleSkinLayout();
         ApplyOverlaySettings();
     }
 
@@ -679,6 +697,11 @@ public partial class MainWindow : Window
 
             KaraokeMusicAction = _karaokeMusicAction,
             ConsoleSkin = _consoleSkin,
+            SmartDjMixEnabled = _smartDjEnabled,
+            SmartDjMixBeats = _smartDjBeats,
+            AutoPrepareQueuedStems = _autoPrepareQueuedStems,
+            DjAudienceFolderPath = _djAudienceFolder,
+            DjSlideshowEnabled = _djSlideshowEnabled,
             KamikazeFolderPath = _kamikazeFolderPath,
             AutomaticRotation = _fairRotation,
             RotationPrimary = _fairPrimary,
@@ -942,6 +965,7 @@ public partial class MainWindow : Window
 
     private void SetSingleDeckMode(bool enabled, bool stopDeck2, bool saveImmediately)
     {
+        if (enabled && IsDjOnly) _consoleSkin = "Classic";
         if (!enabled && _karaokeFocusMode)
             SetKaraokeFocusMode(false, stopDeck2: false, saveImmediately: false);
 
@@ -1030,6 +1054,7 @@ public partial class MainWindow : Window
 
     private void SetKaraokeFocusMode(bool enabled, bool stopDeck2, bool saveImmediately)
     {
+        if (enabled && IsDjOnly) _consoleSkin = "Classic";
         if (enabled && _karaokeOnlyMode)
             SetKaraokeOnlyMode(false, stopMusic: false, saveImmediately: false);
 
@@ -1090,6 +1115,7 @@ public partial class MainWindow : Window
 
     private void SetKaraokeOnlyMode(bool enabled, bool stopMusic, bool saveImmediately)
     {
+        if (enabled && IsDjOnly) _consoleSkin = "Classic";
         if (enabled && _karaokeFocusMode)
             SetKaraokeFocusMode(false, stopDeck2: false, saveImmediately: false);
 
@@ -1484,6 +1510,8 @@ public partial class MainWindow : Window
         UpdateMediaTime(DeckBMedia, DeckBTimeText, DeckBProgress, _deck2SeekDragging);
         UpdateWaveformProgress(DeckAMedia, DeckAWaveform);
         UpdateWaveformProgress(DeckBMedia, DeckBWaveform);
+        UpdateDeckCueDisplay(MusicDeckId.Deck1);
+        UpdateDeckCueDisplay(MusicDeckId.Deck2);
 
         var karaokeTotal = MediaDuration(KaraokeMedia);
         if (karaokeTotal <= TimeSpan.Zero && _pitchAudio.TotalTime > TimeSpan.Zero) karaokeTotal = _pitchAudio.TotalTime;
@@ -1496,7 +1524,9 @@ public partial class MainWindow : Window
                 : 0.0;
             KaraokeProgress.IsEnabled = karaokeTotal > TimeSpan.Zero;
         }
-        UpdateQueueTimeEstimate();
+        // Queue mutations update immediately; only the running countdown needs polling.
+        if (force || (_karaokePlaying && (now - _lastQueueEstimateUpdateUtc).TotalSeconds >= 2))
+            UpdateQueueTimeEstimate();
     }
 
     private static void UpdateMediaTime(MediaElement media, TextBlock text, Slider seek, bool dragging)
@@ -1592,14 +1622,14 @@ public partial class MainWindow : Window
 
         var target = TimeSpan.FromSeconds(Math.Clamp(seconds, 0.0, total.TotalSeconds));
         KaraokeMedia.Position = target;
-        if (_pitchAudio.IsLoaded) _pitchAudio.Position = target;
+        if (_pitchAudio.IsLoaded && !_karaokePreviewActive) _pitchAudio.Position = target;
 
         RenderCdgAtCurrentPosition(force: true);
 
-        if (_karaokePackage.Kind == KaraokePackageKind.Video && _karaokePresentationActive)
+        if (_karaokePackage.Kind == KaraokePackageKind.Video && (_karaokePresentationActive || _karaokePreviewActive))
         {
             _audience?.PlayVideo(target);
-            if (_karaokePaused || !_karaokePlaying) _audience?.PauseVideo();
+            if (_karaokePaused || _karaokePreviewPaused || (!_karaokePlaying && !_karaokePreviewActive)) _audience?.PauseVideo();
         }
 
         UpdatePlayerTimeDisplays(force: true);
@@ -1639,6 +1669,7 @@ public partial class MainWindow : Window
 
     private void SeekMusicDeck(MusicDeckId deck, double seconds)
     {
+        if (TrySeekIdleCue(deck, seconds, fraction: false)) return;
         var media = MediaFor(deck);
         var total = MediaDuration(media);
         if (CurrentMusicItemFor(deck) is null || total <= TimeSpan.Zero)
@@ -1658,6 +1689,7 @@ public partial class MainWindow : Window
 
     private void SeekMusicDeckFraction(MusicDeckId deck, double fraction)
     {
+        if (TrySeekIdleCue(deck, fraction, fraction: true)) return;
         var media = MediaFor(deck);
         var total = MediaDuration(media);
         if (CurrentMusicItemFor(deck) is null || total <= TimeSpan.Zero)
@@ -2776,7 +2808,7 @@ public partial class MainWindow : Window
         ApplyOverlaySettings();
         UpdateAudienceNext();
         ApplyCurrentKaraokeVisualToAudience();
-        _audience.SetKaraokeActive(_karaokePresentationActive);
+        _audience.SetKaraokeActive(_karaokePresentationActive || _karaokePreviewActive);
         ApplyCurrentMusicVideoToAudience();
         if (_kamikazeBannerRequested) _audience.ShowKamikazeBanner();
         return _audience;
@@ -2848,6 +2880,7 @@ public partial class MainWindow : Window
         Enum.TryParse<OverlayPosition>((PositionCombo.SelectedItem as ComboBoxItem)?.Content?.ToString(), out var pos);
         return new AudienceOverlaySettings
         {
+            DjMode = IsDjOnly,
             TextStrokes = _audienceTextStrokes,
             ShowNextSinger = ShowNextSingerCheck.IsChecked == true,
             ShowNextSong = ShowNextSongCheck.IsChecked == true,
@@ -2882,11 +2915,11 @@ public partial class MainWindow : Window
             NextSongColor = _audienceNextSongColor,
             RotationScrollerColor = _audienceRotationScrollerColor,
             VenueScrollerColor = _audienceVenueScrollerColor,
-            BackgroundImageEnabled = AudienceBackgroundEnabledCheck.IsChecked == true && (!string.IsNullOrWhiteSpace(_audienceBackgroundImagePath) || !string.IsNullOrWhiteSpace(_audienceBackgroundFolderPath)),
+            BackgroundImageEnabled = IsDjOnly ? _djSlideshowEnabled && !string.IsNullOrWhiteSpace(_djAudienceFolder) : AudienceBackgroundEnabledCheck.IsChecked == true && (!string.IsNullOrWhiteSpace(_audienceBackgroundImagePath) || !string.IsNullOrWhiteSpace(_audienceBackgroundFolderPath)),
             BackgroundGifSpeed = BackgroundGifSpeedSlider.Value,
             BackgroundStretchMode = SelectedBackgroundStretch(),
-            BackgroundFolderPath = _audienceBackgroundFolderPath,
-            BackgroundImagePath = _audienceBackgroundImagePath,
+            BackgroundFolderPath = IsDjOnly ? _djAudienceFolder : _audienceBackgroundFolderPath,
+            BackgroundImagePath = IsDjOnly ? string.Empty : _audienceBackgroundImagePath,
             BezelEnabled = AudienceBezelEnabledCheck.IsChecked == true && (!string.IsNullOrWhiteSpace(_audienceBezelImagePath) || !string.IsNullOrWhiteSpace(_audienceBezelFolderPath)),
             BezelFolderPath = _audienceBezelFolderPath,
             BezelImagePath = _audienceBezelImagePath,
@@ -2933,13 +2966,14 @@ public partial class MainWindow : Window
             SingerPhotoSizeText.Text = $"{SingerPhotoSizeSlider.Value:0}px";
         if (LogoWidthText is not null) LogoWidthText.Text = $"{LogoWidthSlider.Value:0}px";
         _audience?.Apply(CurrentOverlaySettings());
-        _audience?.SetKaraokeActive(_karaokePresentationActive);
+        _audience?.SetKaraokeActive(_karaokePresentationActive || _karaokePreviewActive);
         if (_kamikazeBannerRequested) _audience?.ShowKamikazeBanner();
     }
 
     private void UpdateQueueTimeEstimate()
     {
         if (QueueTimeText is null) return;
+        _lastQueueEstimateUpdateUtc = DateTime.UtcNow;
         double seconds = 0;
         var queuedRequests = 0;
         var unknown = 0;
@@ -3272,6 +3306,19 @@ public partial class MainWindow : Window
         try
         {
             candidate = await KaraokePackageLoader.LoadAsync(path, _lifetime.Token);
+            if (candidate.Kind == KaraokePackageKind.Video && LegacyMpegKaraoke.AppliesTo(candidate.SourcePath))
+            {
+                KaraokeNowText.Text = "Preparing MPEG compatibility copy…";
+                var cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Hazz Karaoke Hoster", "MpegCompatibility");
+                var compatible = await LegacyMpegKaraoke.PrepareAsync(candidate.SourcePath, cache, _lifetime.Token);
+                candidate = new KaraokePackage
+                {
+                    Kind = KaraokePackageKind.Video,
+                    SourcePath = candidate.SourcePath,
+                    PlaybackPath = compatible
+                };
+            }
             if (candidate.Kind == KaraokePackageKind.CdgPair)
             {
                 if (candidate.CdgPath is null) throw new InvalidDataException("CD+G package did not resolve a graphics file.");
@@ -3341,12 +3388,14 @@ public partial class MainWindow : Window
     private void ReplaceKaraokePackage(KaraokePackage package, CdgDecoder? decoder,
         RealtimePitchAudioPlayer preparedAudio, bool pitchReady, string? pitchError, bool preservePresentation = false)
     {
+        EndKaraokePreview();
         CloseTempoEditor();
         CancelKaraokeStopFade();
         RestoreKaraokePlaybackVolume();
         var keepAudienceInKaraokeMode = preservePresentation && _karaokePresentationActive;
         KaraokeMedia.Stop();
         KaraokeMedia.Source = null;
+        _karaokeOpenedSource = null;
         _audience?.StopVideo();
 
         var previous = _karaokePackage;
@@ -3357,6 +3406,7 @@ public partial class MainWindow : Window
         _keyChange = 0;
         KeyText.Text = "0";
         _karaokePlaying = false;
+        _karaokeVisualTimer.Stop();
         _karaokePaused = false;
         if (KaraokePauseButton is not null) KaraokePauseButton.Content = "Ⅱ PAUSE";
         _karaokePresentationActive = keepAudienceInKaraokeMode;
@@ -3371,7 +3421,6 @@ public partial class MainWindow : Window
             KaraokeMedia.Opacity = 0;
             KaraokePreviewLabel.Visibility = Visibility.Collapsed;
             KaraokeMedia.Source = new Uri(package.PlaybackPath);
-            _karaokeVisualTimer.Start();
             RenderCdgAtCurrentPosition(force: true);
         }
         else
@@ -3383,7 +3432,6 @@ public partial class MainWindow : Window
             KaraokePreviewLabel.Text = package.Kind == KaraokePackageKind.AudioOnly ? "AUDIO ONLY" : "KARAOKE PREVIEW";
             KaraokePreviewLabel.Visibility = package.Kind == KaraokePackageKind.AudioOnly ? Visibility.Visible : Visibility.Collapsed;
             KaraokeMedia.Source = new Uri(package.PlaybackPath);
-            _karaokeVisualTimer.Start(); // also maintains audience-video sync
         }
 
         var previousAudio = _pitchAudio;
@@ -3401,11 +3449,21 @@ public partial class MainWindow : Window
     }
 
     private bool _karaokeStartInProgress;
+    private CancellationTokenSource? _karaokeStartCts;
+    private Uri? _karaokeOpenedSource;
     private async void KaraokePlay_Click(object sender, RoutedEventArgs e)
         => await StartKaraokeSafeAsync(restart: false);
 
     private async void KaraokeRestart_Click(object sender, RoutedEventArgs e)
-        => await StartKaraokeSafeAsync(restart: true);
+    {
+        if (_karaokePreviewActive)
+        {
+            EndKaraokePreview();
+            KaraokePreview_Click(sender, e);
+            return;
+        }
+        await StartKaraokeSafeAsync(restart: true);
+    }
 
     private async Task StartKaraokeSafeAsync(bool restart)
     {
@@ -3416,14 +3474,29 @@ public partial class MainWindow : Window
             return;
         }
         _karaokeStartInProgress = true;
-        try { await RunLiveOperationSafeAsync("KARAOKE START", () => StartKaraokeAsync(restart)); }
-        finally { _karaokeStartInProgress = false; }
+        using var startCts = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        _karaokeStartCts = startCts;
+        try
+        {
+            await RunLiveOperationSafeAsync("KARAOKE START", async () =>
+            {
+                try { await StartKaraokeAsync(restart, startCts.Token); }
+                catch (OperationCanceledException) when (startCts.IsCancellationRequested) { }
+            });
+        }
+        finally
+        {
+            _karaokeStartCts = null;
+            _karaokeStartInProgress = false;
+        }
     }
 
-    private async Task StartKaraokeAsync(bool restart)
+    private async Task StartKaraokeAsync(bool restart, CancellationToken startToken)
     {
+        if (IsDjOnly) { SearchStatus.Text = "Choose a karaoke console layout before starting a singer."; return; }
         if (_karaokeLoadInProgress) { SearchStatus.Text = "Please wait for the karaoke track to finish loading."; return; }
         if (_callingNextSinger) { SearchStatus.Text = "Please wait for the next singer track to finish loading."; return; }
+        EndKaraokePreview();
         if (restart)
         {
             _silenceScanCts?.Cancel();
@@ -3441,6 +3514,7 @@ public partial class MainWindow : Window
             {
                 // Restart this performance without another rotation handoff or history entry.
                 _karaokePlaying = false;
+                _karaokeVisualTimer.Stop();
                 _karaokePaused = true;
                 KaraokePause_Click(this, new RoutedEventArgs());
                 UpdatePlayerTimeDisplays(force: true);
@@ -3465,8 +3539,24 @@ public partial class MainWindow : Window
         CancelKaraokeStopFade();
         RestoreKaraokePlaybackVolume();
 
-        if (!restart && AutoSkipSilenceCheck?.IsChecked == true && KaraokeMedia.Position.TotalSeconds < 0.15)
-            await SkipSilenceAsync(autoStart: true);
+        var startingPackage = _karaokePackage;
+        var startPosition = KaraokeMedia.Position;
+        if (!restart && AutoSkipSilenceCheck?.IsChecked == true && startPosition.TotalSeconds < 0.15)
+        {
+            var target = await SkipSilenceAsync(autoStart: true);
+            startToken.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(startingPackage, _karaokePackage)) return;
+            if (target is { } skipPosition)
+            {
+                // Carry the scan result explicitly. MediaElement.Position can still
+                // report its old clock until the decoder has opened and sought.
+                await KaraokeMediaStart.PrepareSeekAsync(KaraokeMedia, skipPosition,
+                    _karaokeOpenedSource == KaraokeMedia.Source, startToken);
+                startPosition = skipPosition;
+            }
+        }
+        startToken.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(startingPackage, _karaokePackage)) return;
 
         // Starting the next karaoke song ends any pending Kamikaze announcement.
         _kamikazeBannerRequested = false;
@@ -3478,16 +3568,16 @@ public partial class MainWindow : Window
         _karaokePresentationActive = true;
         _audience?.SetKaraokeActive(true);
         ApplyCurrentKaraokeVisualToAudience();
-        if (_pitchAudio.IsLoaded) _pitchAudio.Play(KaraokeMedia.Position);
+        if (_pitchAudio.IsLoaded) _pitchAudio.Play(startPosition);
         KaraokeMedia.Play();
         _karaokePlaying = true;
         _karaokePaused = false;
+        if (_karaokePackage.Kind == KaraokePackageKind.Video)
+            _audience?.PlayVideo(startPosition);
+        KaraokePauseButton.Content = "Ⅱ PAUSE";
+        StartKaraokeVisualUpdates();
         ShowNowSingingForActiveSingerTest();
         if (startedSingerPerformance) await RecordActiveSingerHistoryAtPlayAsync();
-        KaraokePauseButton.Content = "Ⅱ PAUSE";
-        _karaokeVisualTimer.Start();
-        if (_karaokePackage.Kind == KaraokePackageKind.Video)
-            _audience?.PlayVideo(KaraokeMedia.Position);
     }
 
     private void SkipSilencePreRoll_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -3500,14 +3590,15 @@ public partial class MainWindow : Window
     private async void SkipSilenceNow_Click(object sender, RoutedEventArgs e)
         => await SkipSilenceAsync(autoStart: false);
 
-    private async Task SkipSilenceAsync(bool autoStart)
+    private async Task<TimeSpan?> SkipSilenceAsync(bool autoStart)
     {
         if (_karaokePackage is null || string.IsNullOrWhiteSpace(_karaokePackage.PlaybackPath) || !File.Exists(_karaokePackage.PlaybackPath))
-            return;
+            return null;
 
         _silenceScanCts?.Cancel();
         _silenceScanCts?.Dispose();
-        _silenceScanCts = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        var scanPackage = _karaokePackage;
+        _silenceScanCts = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token, _karaokeStartCts?.Token ?? default);
         var token = _silenceScanCts.Token;
 
         var start = autoStart ? TimeSpan.Zero : KaraokeMedia.Position;
@@ -3523,10 +3614,12 @@ public partial class MainWindow : Window
                 maxScan: autoStart ? TimeSpan.FromMinutes(3) : TimeSpan.FromMinutes(5),
                 cancellationToken: token);
 
+            token.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(scanPackage, _karaokePackage)) return null;
             if (audible is null)
             {
                 SearchStatus.Text = autoStart ? previousStatus : "No later audible section found";
-                return;
+                return null;
             }
 
             var target = audible.Value - TimeSpan.FromSeconds(SkipSilencePreRollSeconds);
@@ -3536,17 +3629,22 @@ public partial class MainWindow : Window
             if (!autoStart && target <= start + TimeSpan.FromMilliseconds(150))
             {
                 SearchStatus.Text = "Current position is already audible";
-                return;
+                return null;
             }
 
+            if (autoStart)
+            {
+                SearchStatus.Text = target.TotalSeconds >= 0.15 ? $"Silent intro skipped • {target.TotalSeconds:0.00}s" : previousStatus;
+                return target;
+            }
             KaraokeMedia.Position = target;
-            if (_pitchAudio.IsLoaded) _pitchAudio.Position = target;
+            if (_pitchAudio.IsLoaded && !_karaokePreviewActive) _pitchAudio.Position = target;
             RenderCdgAtCurrentPosition(force: true);
 
-            if (_karaokePackage.Kind == KaraokePackageKind.Video && _karaokePresentationActive)
+            if (_karaokePackage.Kind == KaraokePackageKind.Video && (_karaokePresentationActive || _karaokePreviewActive))
             {
                 _audience?.PlayVideo(target);
-                if (_karaokePaused) _audience?.PauseVideo();
+                if (_karaokePaused || _karaokePreviewPaused) _audience?.PauseVideo();
             }
 
             UpdatePlayerTimeDisplays(force: true);
@@ -3560,10 +3658,12 @@ public partial class MainWindow : Window
         {
             SearchStatus.Text = "Skip silence unavailable for this file/codec: " + ex.Message;
         }
+        return null;
     }
 
     private void KaraokePause_Click(object sender, RoutedEventArgs e)
     {
+        if (_karaokePreviewActive) { PauseKaraokePreview(); return; }
         if (_karaokePackage is null || KaraokeMedia.Source is null || !_karaokePresentationActive) return;
 
         if (_karaokePlaying)
@@ -3571,6 +3671,7 @@ public partial class MainWindow : Window
             KaraokeMedia.Pause();
             _pitchAudio.Pause();
             _karaokePlaying = false;
+            _karaokeVisualTimer.Stop();
             _karaokePaused = true;
             KaraokePauseButton.Content = "▶ RESUME";
             _audience?.PauseVideo();
@@ -3588,7 +3689,7 @@ public partial class MainWindow : Window
             KaraokePauseButton.Content = "Ⅱ PAUSE";
             _audience?.SetKaraokeActive(true);
             if (_karaokePackage.Kind == KaraokePackageKind.Video) _audience?.PlayVideo(KaraokeMedia.Position);
-            _karaokeVisualTimer.Start();
+            StartKaraokeVisualUpdates();
         }
     }
 
@@ -3603,6 +3704,12 @@ public partial class MainWindow : Window
 
     private async Task FadeOutKaraokeForMusicResumeAsync()
     {
+        if (_karaokePreviewActive)
+        {
+            EndKaraokePreview();
+            SearchStatus.Text = "Karaoke preview ended • music continues";
+            return;
+        }
         CancelKaraokeStopFade();
         if (!_karaokePlaying || _karaokePaused)
         {
@@ -3654,8 +3761,9 @@ public partial class MainWindow : Window
 
     private void RestoreKaraokePlaybackVolume()
     {
-        KaraokeMedia.Volume = KaraokePlaybackVolume;
-        _pitchAudio.SetVolume(KaraokePlaybackVolume);
+        var volume = _karaokePreviewActive ? 0 : KaraokePlaybackVolume;
+        KaraokeMedia.Volume = volume;
+        _pitchAudio.SetVolume(volume);
     }
 
     private async void Kamikaze_Click(object sender, RoutedEventArgs e)
@@ -3817,13 +3925,22 @@ public partial class MainWindow : Window
 
     private async Task KaraokeCompletedAsync()
     {
+        if (_karaokePreviewActive)
+        {
+            EndKaraokePreview();
+            SearchStatus.Text = "Karaoke preview finished • music continues";
+            return;
+        }
+        if (!_karaokePlaying && !_karaokePaused && !_karaokePresentationActive) return;
         CloseTempoEditor();
         SetKaraokeTempo(1);
         CancelKaraokeStopFade();
         RestoreKaraokePlaybackVolume();
         _pitchAudio.Stop();
         _karaokePlaying = false;
+        _karaokeVisualTimer.Stop();
         _karaokePaused = false;
+        UpdateQueueTimeEstimate();
         KaraokePauseButton.Content = "Ⅱ PAUSE";
         _karaokePresentationActive = false;
         _audience?.SetKaraokeActive(false);
@@ -3859,9 +3976,21 @@ public partial class MainWindow : Window
         ShowSingerCallUpForNextTest();
     }
 
+    private void StartKaraokeVisualUpdates()
+    {
+        _karaokeVisualTimer.Interval = TimeSpan.FromMilliseconds(_karaokePackage?.Kind switch
+        {
+            KaraokePackageKind.CdgPair => 20,
+            KaraokePackageKind.Video => 100,
+            _ => 250
+        });
+        _karaokeVisualTimer.Start();
+    }
+
     private void KaraokeVisualTimer_Tick()
     {
-        if (_karaokePlaying && _pitchAudio.IsLoaded && (DateTime.UtcNow - _lastPitchSyncUtc).TotalSeconds >= 2.0)
+        if (!_karaokePlaying && (!_karaokePreviewActive || _karaokePreviewPaused)) return;
+        if (!_karaokePreviewActive && _pitchAudio.IsLoaded && (DateTime.UtcNow - _lastPitchSyncUtc).TotalSeconds >= 2.0)
         {
             _lastPitchSyncUtc = DateTime.UtcNow;
             _pitchAudio.SyncTo(KaraokeMedia.Position);
@@ -3873,7 +4002,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_karaokePackage?.Kind == KaraokePackageKind.Video && _karaokePlaying && _audience is not null)
+        if (_karaokePackage?.Kind == KaraokePackageKind.Video && _audience is not null)
         {
             _audience.SyncVideo(KaraokeMedia.Position);
         }
@@ -3903,7 +4032,7 @@ public partial class MainWindow : Window
         // Preparing a song is private to the host. A freshly loaded CD+G
         // frame or an unopened video is usually black and must not cover
         // the venue display or an already-running music video until Play.
-        if (!_karaokePresentationActive)
+        if (!_karaokePresentationActive && !_karaokePreviewActive)
         {
             _audience.ClearKaraokeVisual();
             return;
@@ -3914,8 +4043,9 @@ public partial class MainWindow : Window
         }
         else if (_karaokePackage?.Kind == KaraokePackageKind.Video)
         {
-            _audience.LoadMutedVideo(_karaokePackage.PlaybackPath);
-            if (_karaokePlaying) _audience.PlayVideo(KaraokeMedia.Position);
+            _audience.LoadMutedVideo(_karaokePackage.PlaybackPath, LegacyMpegKaraoke.AppliesTo(_karaokePackage.SourcePath));
+            if (_karaokePlaying || (_karaokePreviewActive && !_karaokePreviewPaused))
+                _audience.PlayVideo(KaraokeMedia.Position);
         }
         else
         {
@@ -4004,7 +4134,7 @@ public partial class MainWindow : Window
 
         var list = PlaylistFor(deck);
         if (list.Items.Count == 0) return;
-        var index = list.SelectedIndex >= 0 ? list.SelectedIndex : GetScheduledIndex(deck);
+        var index = GetScheduledIndex(deck);
         if (index < 0) return;
 
         var other = Opposite(deck);
@@ -4029,7 +4159,7 @@ public partial class MainWindow : Window
             UpdateMusicAutomationStatus($"{DeckName(deck)} playing");
     }
 
-    private bool StartDeckAt(MusicDeckId deck, int index, double fadeFactor, bool makeActive)
+    private bool StartDeckAt(MusicDeckId deck, int index, double fadeFactor, bool makeActive, SmartMixPlan? smartPlan = null)
     {
         if (_singleDeckMode && deck == MusicDeckId.Deck2) return false;
         var list = PlaylistFor(deck);
@@ -4043,17 +4173,24 @@ public partial class MainWindow : Window
         index = 0;
         if (list.Items[index] is not MusicQueueItem item || string.IsNullOrWhiteSpace(item.FilePath)) return false;
 
+        var cue = CueFor(deck);
+        var startAt = cue.StartFor(item);
         var media = MediaFor(deck);
         media.OutputDeviceId = deck == MusicDeckId.Deck1 ? _soundRoutes.Deck1 : _soundRoutes.Deck2;
         if (TakeReadyCue(deck, item.FilePath)) media = MediaFor(deck);
         else if (!TryLoadStandardMedia(media, item.FilePath)) return false;
         CloseTempoEditor();
-        media.Tempo = LoadTempo(item.FilePath);
+        double originalTempo = LoadTempo(item.FilePath);
+        smartPlan ??= CreateSmartMixPlan(Opposite(deck), item, startAt.TotalSeconds, originalTempo);
+        if (smartPlan?.BeatMatched == true) startAt = TimeSpan.FromSeconds(smartPlan.IncomingStart);
+        media.Tempo = smartPlan?.BeatMatched == true ? smartPlan.IncomingTempo : originalTempo;
+        RememberSmartTempo(deck, item, originalTempo, smartPlan);
 
         list.SelectedIndex = index;
         SetCurrentMusicItem(deck, item);
         WaveformFor(deck).FilePath = item.FilePath;
-        WaveformFor(deck).Progress = 0;
+        WaveformFor(deck).Progress = item.Duration is TimeSpan duration && duration > TimeSpan.Zero ? startAt.TotalSeconds / duration.TotalSeconds : 0;
+        cue.Select(null);
         // The started track is no longer an "unplayed" queue item, so persist the
         // remaining queue immediately even when it happened to already be row #1.
         MarkMusicDeckQueuesDirty();
@@ -4062,11 +4199,18 @@ public partial class MainWindow : Window
         SetCurrentIndexAndAdvance(deck, index);
         SetDeckPaused(deck, false);
         SetDeckFadeFactor(deck, fadeFactor);
-        media.Play();
+        media.PlayFrom(startAt);
+        if (!media.AudioIsPlaying)
+        {
+            item.IsNowPlaying = false;
+            SetDeckFadeFactor(deck, 0);
+            UpdateMusicAutomationStatus($"{DeckName(deck)} could not start • current music continues");
+            return false;
+        }
         if (MediaFileClassifier.Classify(item.FilePath) == HazzMediaKind.Video)
         {
             _audienceMusicVideoDeck = deck;
-            _audience?.ShowMusicVideo(item.FilePath, TimeSpan.Zero, playing: true);
+            _audience?.ShowMusicVideo(item.FilePath, startAt, playing: true);
         }
         else if (makeActive)
         {
@@ -4119,7 +4263,7 @@ public partial class MainWindow : Window
         }
 
         var media = MediaFor(deck);
-        SetPausedPosition(deck, media.Position);
+        SetPausedPosition(deck, media.AudioPosition);
         media.Pause();
         SetDeckPaused(deck, true);
         if (_audienceMusicVideoDeck == deck) _audience?.PauseMusicVideo();
@@ -4130,8 +4274,8 @@ public partial class MainWindow : Window
     {
         var media = MediaFor(deck);
         var resumeAt = PausedPositionFor(deck);
-        media.Play();
-        if (resumeAt > TimeSpan.Zero) media.Position = resumeAt;
+        if (!media.ResumePausedAudio()) media.PlayFrom(resumeAt);
+        if (!media.AudioIsPlaying) { UpdateMusicAutomationStatus($"{DeckName(deck)} could not resume • check Sound Devices"); return; }
         SetDeckPaused(deck, false);
         if (CurrentMusicItemFor(deck) is { } item && MediaFileClassifier.Classify(item.FilePath) == HazzMediaKind.Video)
         {
@@ -4239,20 +4383,24 @@ public partial class MainWindow : Window
         if (!_musicSuspendedForKaraoke && !_karaokePresentationActive && _activeMusicDeck != MusicDeckId.None)
             return;
 
-        if (_karaokePresentationActive || KaraokeMedia.Position > TimeSpan.Zero)
+        if (_karaokePresentationActive || (!_karaokePreviewActive && KaraokeMedia.Position > TimeSpan.Zero))
             KaraokeStopForMusicResume();
         ResumeMusicAfterKaraoke(forceStart: true);
     }
 
     private void KaraokeStopForMusicResume(bool cancelPendingFade = true)
     {
+        _karaokeStartCts?.Cancel();
+        _silenceScanCts?.Cancel();
         CloseTempoEditor();
         SetKaraokeTempo(1);
         if (cancelPendingFade) CancelKaraokeStopFade();
         KaraokeMedia.Stop();
         _pitchAudio.Stop();
         _karaokePlaying = false;
+        _karaokeVisualTimer.Stop();
         _karaokePaused = false;
+        UpdateQueueTimeEstimate();
         KaraokePauseButton.Content = "Ⅱ PAUSE";
         _karaokePresentationActive = false;
         _audience?.SetKaraokeActive(false);
@@ -4296,9 +4444,17 @@ public partial class MainWindow : Window
     private void MusicAutomationTimer_Tick()
     {
         // Cue checks have their own one-second timer. Keep this fast timer for fades.
-        UpdatePlayerTimeDisplays();
-        if (WindowState != WindowState.Minimized)
-            UpdateIlluminatedButtons();
+        if ((DateTime.UtcNow - _lastHostDisplayUpdate).TotalMilliseconds >= PerformanceProfile.HostDisplayMilliseconds)
+        {
+            _lastHostDisplayUpdate = DateTime.UtcNow;
+            if (WindowState != WindowState.Minimized)
+            {
+                UpdatePlayerTimeDisplays(); RefreshDjControls(); UpdateFxFadeIndicators();
+                UpdateIlluminatedButtons();
+            }
+        }
+        UpdateSmartDjMix();
+
         if (_quickSearchMusicVideo && _quickSearchMusicActive && !_karaokePresentationActive)
         {
             _audience?.SetMusicTempo(QuickMusicMedia.Tempo);
@@ -4407,8 +4563,9 @@ public partial class MainWindow : Window
         SetButtonActive(DeckAPauseButton, _deck1CurrentItem is not null && _deck1Paused);
         SetButtonActive(DeckBPlayButton, deck2Playing);
         SetButtonActive(DeckBPauseButton, _deck2CurrentItem is not null && _deck2Paused);
+        SetButtonActive(KaraokePreviewButton, _karaokePreviewActive);
         SetButtonActive(KaraokePlayButton, _karaokePlaying);
-        SetButtonActive(KaraokePauseButton, _karaokePaused);
+        SetButtonActive(KaraokePauseButton, _karaokePaused || (_karaokePreviewActive && _karaokePreviewPaused));
         SetButtonActive(TvDisplay2Button, _audience?.IsVisible == true);
         SetButtonActive(KamikazeButton, _kamikazePickInProgress);
         SetButtonActive(PlayMusicButton, (deck1Playing || deck2Playing) && !_karaokePresentationActive);
@@ -4426,6 +4583,8 @@ public partial class MainWindow : Window
         if (_singleDeckMode) return;
         var from = _activeMusicDeck;
         if (IsDeckPaused(from)) return;
+        var next = Opposite(from);
+        if (!DeckIsRunning(next) && HasTracks(next) && TrySmartAutomaticMix(from, next)) return;
         var media = MediaFor(from);
         if (!media.NaturalDuration.HasTimeSpan) return;
 
@@ -4439,29 +4598,62 @@ public partial class MainWindow : Window
         BeginCrossfade(from, to);
     }
 
+    private readonly CrossfadeProgress _crossfadeProgress = new();
+    private long _crossfadeLastTick;
+    private double _crossfadeOutgoingStart = 1;
+
     private void BeginCrossfade(MusicDeckId from, MusicDeckId to)
     {
         if (_singleDeckMode) return;
         if (_crossfadeActive || from == MusicDeckId.None || to == MusicDeckId.None) return;
         var index = GetScheduledIndex(to);
-        if (index < 0 || !StartDeckAt(to, index, 0.0, makeActive: false)) return;
+        if (index < 0) return;
+        var item = GetScheduledItem(to)!;
+        var smartPlan = CreateSmartMixPlan(from, item, CueFor(to).StartFor(item).TotalSeconds, LoadTempo(item.FilePath));
+        if (!StartDeckAt(to, index, 0.0, makeActive: false, smartPlan)) return;
 
+        _crossfadeOutgoingStart = from == MusicDeckId.Deck1 ? _deck1FadeFactor : _deck2FadeFactor;
+        CancelMusicTransitions();
+        _runningSmartMix = smartPlan;
+        _smartPhaseAligned = smartPlan?.BeatMatched != true;
+        _smartFadeStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+        _crossfadeProgress.Start(smartPlan?.FadeSeconds ?? CrossfadeSeconds);
+        _crossfadeLastTick = System.Diagnostics.Stopwatch.GetTimestamp();
         _manualCrossfaderPosition = null;
         _runningCrossfadePreset = _crossfadePreset;
         _crossfadeFrom = from;
         _crossfadeTo = to;
         _crossfadeActive = true;
         _musicTransitionStartedUtc = DateTime.UtcNow;
-        SetDeckFadeFactor(from, 1.0);
+        SetDeckFadeFactor(from, _crossfadeOutgoingStart);
         SetDeckFadeFactor(to, 0.0);
         UpdateMusicAutomationStatus($"Crossfading {DeckName(from)} → {DeckName(to)}");
     }
 
     private void UpdateCrossfade()
     {
-        var progress = TransitionProgress();
-        var gains = CrossfadeCurve.Gains(_runningCrossfadePreset, progress);
-        SetDeckFadeFactor(_crossfadeFrom, gains.Outgoing);
+        if (!MediaFor(_crossfadeTo).AudioIsPlaying)
+        {
+            var from = _crossfadeFrom;
+            var to = _crossfadeTo;
+            StopDeck(to);
+            SetDeckFadeFactor(to, 0);
+            SetDeckFadeFactor(from, _crossfadeOutgoingStart);
+            _activeMusicDeck = from;
+            CancelMusicTransitions();
+            UpdateMusicAutomationStatus("Fade cancelled • incoming audio stopped; current deck continues");
+            return;
+        }
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (!_smartPhaseAligned)
+        {
+            if (System.Diagnostics.Stopwatch.GetElapsedTime(_smartFadeStarted, now).TotalSeconds < 0.2) return;
+            AlignSmartIncomingBeat(); _smartPhaseAligned = true; _crossfadeLastTick = now; return;
+        }
+        var progress = _crossfadeProgress.Advance(System.Diagnostics.Stopwatch.GetElapsedTime(_crossfadeLastTick, now));
+        _crossfadeLastTick = now;
+        var gains = _runningSmartMix?.BeatMatched == true ? SmartMixPlanner.Gains(progress) : CrossfadeCurve.Gains(_runningCrossfadePreset, progress);
+        SetDeckFadeFactor(_crossfadeFrom, _crossfadeOutgoingStart * gains.Outgoing);
         SetDeckFadeFactor(_crossfadeTo, gains.Incoming);
         if (progress < 1.0) return;
         CompleteCrossfade();
@@ -4476,6 +4668,8 @@ public partial class MainWindow : Window
         SetDeckFadeFactor(from, 0.0);
         SetDeckFadeFactor(to, 1.0);
         _activeMusicDeck = to;
+        ReleaseSmartTempo(to);
+        _runningSmartMix = null;
         _crossfadeActive = false;
         _crossfadeFrom = MusicDeckId.None;
         _crossfadeTo = MusicDeckId.None;
@@ -4764,6 +4958,7 @@ public partial class MainWindow : Window
 
     private void CancelMusicTransitions()
     {
+        _runningSmartMix = null;
         _crossfadeActive = false;
         _musicFadeOutForKaraoke = false;
         _musicFadeInResume = false;
@@ -5153,10 +5348,8 @@ public partial class MainWindow : Window
 
     private int GetScheduledIndex(MusicDeckId deck)
     {
-        var count = PlaylistFor(deck).Items.Count;
-        if (count == 0) return -1;
-        var index = deck == MusicDeckId.Deck1 ? _deck1NextIndex : _deck2NextIndex;
-        return Math.Clamp(index, 0, count - 1);
+        if (deck == MusicDeckId.None) return -1;
+        return MusicDeckCue.NextIndex(PlaylistFor(deck).Items.OfType<MusicQueueItem>(), CurrentMusicItemFor(deck));
     }
 
     private MusicQueueItem? GetScheduledItem(MusicDeckId deck)
