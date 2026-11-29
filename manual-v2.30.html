@@ -1,0 +1,706 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>User manual | Hazz v1.7</title><link rel="stylesheet" href="styles.css"></head><body><header><a class="brand" href="index.html">HAZZ KARAOKE HOSTER</a><nav><a href="index.html">Home</a><a href="manual.html">Manual</a><a href="playlist.html">Playlist tools</a><a href="download.html">Download v1.8</a></nav></header><main class="content shell"><article class="panel"><h2>Start with v2.30</h2><p><a href="v2.30.html">Read the current instructions for local folders, manual mixing and Live Stems</a>. The earlier guides below cover the original karaoke and playlist controls.</p></article><article><h1>v2.10 additions</h1><p><a href="v2.10.html">Music effects and exact column widths: step-by-step instructions</a>.</p></article><article class="content shell"><h1>v2.01 additions</h1><p><a href="v2.01.html">Singer Database Manager, crossfade presets and faster library checks: step-by-step guide</a>.</p></article><article class="panel"><h1>v1.8 audience controls</h1><p><strong>v2.0:</strong> <a href="v2.0.html">Choose from nine new brushed-metal and marble skins.</a> All earlier controls and features remain available.</p><p><strong>v1.9 step-by-step instructions:</strong> <a href="v1.9.html">Library Health Centre, reconnecting moved files, alternative recordings, singer-song drag-to-deck and automatic loudness matching.</a></p><p><a href="v1.8.html">Step-by-step instructions for call-up, slideshow transitions, new overlays and text styling</a>. The older base manual follows.</p></article><section class="content shell"><p><a class="button primary" href="https://github.com/harryoke/hazz-karaoke-hoster/releases/download/v1.72/Hazz_Karaoke_Hoster_v1.7_User_Manual.pdf">Download v1.8 PDF manual</a></p><h1>Hazz Karaoke Hoster v1.72 display and sync guide</h1><p><strong>New in v1.72:</strong> Nine custom Sound FX pads across the top of the console. Choose your own files, names, colours, volume and sound output. Optional Kamikaze soundbite with music ducking. <a href="sound-fx.html">Read the Sound FX guide</a>.</p><p><strong>v1.71 stability update:</strong> Fixed the audience-preview rendering failure when switching skins. Confirmed by the affected user after testing. Run normally; the compatibility launcher is not required. All v1.7 features remain available. The v1.7 manuals below still apply.</p><p><strong>Small-screen settings fix:</strong> Audience Settings now keeps readable text at 1366×768. Scroll to reach lower controls; CLOSE stays visible. Larger GUI text no longer shrinks the whole panel.</p>
+<p>Made For KJ/DJ&#x27;s By A KJ/DJ</p>
+<p>Version 1.72 adds video AV Sync, a complete audience preview and optional transparent CD+G backgrounds. Existing playback, singer history, venue profiles, two scrollers and Fit/Stretch controls remain available. Transparency starts off.</p>
+<h2>Correct karaoke video timing with AV Sync</h2>
+<p>1. Load and play a karaoke video. Listen to the sound and watch the audience picture or preview.</p>
+<p>2. Find CDG / VIDEO AV SYNC on the karaoke deck.</p>
+<p>3. Press +0.25s when the picture or displayed lyrics are late. A positive value moves the picture ahead of the audio. For example, at audio time 10 seconds, +1 second shows video time 11 seconds.</p>
+<p>4. Press −0.25s when the picture is early. A negative value delays the picture. At audio time 10 seconds, −1 second shows video time 9 seconds.</p>
+<p>5. Use small steps until it looks right. The available range is −10 to +10 seconds. Sound continues normally; the control adjusts the picture.</p>
+<p>6. Press SAVE to keep that track default. Press RESET for zero; press SAVE afterwards if you want zero to replace the saved default.</p>
+<p>The same controls still adjust CD+G graphics. Video AV Sync works with Windows and VLC audience video, including pause, resume, seeking and the preview. Negative offsets hold the opening picture until audio reaches the required point; positions cannot run before the start or beyond the end of a video. This corrects a consistent offset, not a badly edited recording whose timing varies throughout the song. It does not adjust ordinary music-deck videos.</p>
+<p>The track default is used when loading the file directly and is also saved to its library record when available. Existing queued singer/song sync preferences remain independent and take precedence when loading that singer&#x27;s request. Adjust those in the singer&#x27;s song/history window or while that singer&#x27;s song is loaded. File-based defaults are matched by the original path, including the original ZIP path for zipped karaoke; moving or renaming a file changes that match. Saving does not rewrite the media file.</p>
+<h2>Preview the whole audience screen</h2>
+<p>1. Press SHOW PREVIEW above the singers list if the preview is hidden.</p>
+<p>2. The panel now shows AUDIENCE PREVIEW. Between songs it includes your background, singer names and photos, logo, both enabled scrollers and any Kamikaze announcement.</p>
+<p>3. Open DISPLAY &gt; Audience Settings and change your messages or layout. The preview follows the actual audience scene, including the same scroller positions and slideshow item.</p>
+<p>4. Start karaoke or a music video. The preview follows playback and the audience overlay visibility rules. During karaoke, singer lists and scrollers remain hidden as configured by Hazz&#x27;s normal karaoke display behaviour.</p>
+<p>5. Press HIDE PREVIEW to recover space and release its extra video decoder. Showing it again reconnects to the current scene.</p>
+<p>The preview works without opening a TV window, using a 16:9 preparation scene until an audience window supplies its size. When the audience window is open, the preview fits its proportions. It never sends an audience window to another display by itself. Normal TV and display-selection buttons still control where the audience sees the show.</p>
+<p>The preview&#x27;s video decoder is muted, so it cannot add a second copy of the audio. Native video is mirrored using a separate muted decoder and can differ by a few frames; this is a monitoring preview, not a frame-accurate recording. Backgrounds, photos and text use the shared audience scene. A powerful video may need more resources with preview enabled, so hide the preview if your laptop is struggling.</p>
+<h2>Put your own background behind CD+G lyrics</h2>
+<p>1. Open DISPLAY &gt; Audience Settings.</p>
+<p>2. Enable Singer-view background. Choose an image, GIF or video, or choose a folder for the existing one-minute slideshow.</p>
+<p>3. Enable Transparent CD+G background.</p>
+<p>4. Leave Remove colour on Auto first. Hazz removes the colour identified by the CD+G memory-preset background instructions.</p>
+<p>5. Play the CD+G song and check AUDIENCE PREVIEW. The chosen background now continues behind the remaining graphics during karaoke.</p>
+<p>6. If Auto removes the wrong area, try Palette 0 through Palette 15 in Remove colour. These are the song&#x27;s sixteen colour slots, not fixed names such as black or white. Choose the slot that removes the background while keeping the words readable.</p>
+<p>7. Adjust Background opacity to dim your artwork towards black. Adjust Lyrics opacity separately; 100% keeps the remaining CD+G graphics fully visible.</p>
+<p>8. Use the existing background Screen fit and GIF speed controls as needed. Karaoke Fit/Stretch still controls the CD+G picture itself.</p>
+<p>CD+G is a coloured pixel image, not a separate lyrics layer. Any artwork or lyric pixels using the selected colour can also disappear. Lyrics opacity affects all remaining CD+G graphics, including title cards and drawings. Check each song and keep the background calm enough for the words to stay readable. This feature does not remove backgrounds from MP4 or other ordinary karaoke videos.</p>
+<h2>Keep a CD+G adjustment for one song</h2>
+<p>1. Load the CD+G song and adjust transparency, colour slot and both opacity sliders.</p>
+<p>2. Press SAVE FOR THIS SONG. Hazz stores that combination against the original song path. It works for a CDG/audio pair or a karaoke ZIP, without modifying either file.</p>
+<p>3. Load the song again to recall the saved combination. The controls show the recalled settings.</p>
+<p>4. Press USE DEFAULTS to remove that song&#x27;s override and return to the general CD+G display defaults.</p>
+<p>5. Press RESTORE ORIGINAL for an immediate opaque, full-opacity CD+G picture. If the song already has a saved override, press SAVE FOR THIS SONG afterwards to keep the restored appearance for future loads.</p>
+<p>When no song override is active, changing these controls changes the general default. When an override is active, changes are temporary until SAVE FOR THIS SONG is pressed. Close Hazz normally to keep general settings. Venue profiles save the display settings under the existing venue save rules; an older profile without these options uses transparency off. Read the status line after saving: if storage is unavailable, Hazz leaves the show running and asks you to retry.</p>
+<h2>Downloads and testing</h2>
+<p>The normal Windows folder ZIP and optional Single EXE ZIP contain the same features. Close your old Hazz, extract the new download and launch it. Keep every runtime folder with the normal ZIP. Both versions use your existing Hazz data location. The single EXE extracts its bundled runtime automatically. No separate VLC installation is required.</p>
+<p>For Visual Studio 2026, install the .NET desktop development workload and .NET 10, open HazzKaraokeHoster.sln and build Release / x64. The normal package is produced in RELEASE/HazzKaraokeHoster, and the optional executable in RELEASE/SingleFile.</p>
+<p>Validation covers compilation, CD+G alpha/keying and seek reset, saved-setting preservation, preview-only composition, four-skin layouts, Windows/VLC AV Sync, pause, seek, preview muting and fallback. Please rehearse on your own laptop, audience display and sound devices before using the update at a live show; a multi-hour hardware show test is not part of these automated checks.</p>
+<p>Copyright © 2026 Hazz Karaoke. All rights reserved in the original Hazz Karaoke Hoster code, documentation, branding and artwork. Third-party components remain subject to their respective licences.</p><img src="assets/audience-settings-v1.7.png" alt="v1.7 scrollable audience settings; scroll down for CDG transparency" style="max-width:100%;height:auto"><h2>Retained features</h2><h1>Hazz Karaoke Hoster v1.6 audience display guide</h1>
+<p>Version 1.6 adds Fit or Stretch for karaoke playback, separate rotation and message switches, and a second independent scrolling message. The existing Fit display and combined primary scroller remain the defaults. The second scroller starts switched off.</p>
+<h2>Fill the audience screen with karaoke</h2>
+<p>1. Open DISPLAY, then Audience Settings — Backgrounds, Logo, Scroller.</p>
+<p>2. Find Karaoke playback sizing beside the scroller switches.</p>
+<p>3. Choose Fit to show the entire picture in its original proportions. A square or 4:3 song on a widescreen TV will have side borders.</p>
+<p>4. Choose Stretch to fill the audience display. This changes the picture proportions, so faces and lettering may look wider or taller.</p>
+<p>5. Play a CD+G or karaoke video and check the TV. The setting applies to both Windows and VLC karaoke video engines, including Windows fallback. It can also be changed during playback.</p>
+<p>This setting affects the audience karaoke picture, not ordinary music videos or idle artwork; the audience preview now mirrors this sizing. The existing Screen fit control under Singer-view background still controls images, GIFs and background videos. Black borders recorded inside a video remain part of that video; Stretch cannot remove them independently. Crisp or smooth CD+G remains available.</p>
+<h2>Show a message without revealing the singer order</h2>
+<p>1. Open DISPLAY &gt; Audience Settings.</p>
+<p>2. Leave Primary scroller switched on.</p>
+<p>3. Switch off Show singer rotation.</p>
+<p>4. Leave Show custom message switched on and type your announcement into the message box beside Primary scroller.</p>
+<p>5. If you also want to hide the separate upcoming-singers panel, switch off Show next 4 singers at the top of this panel.</p>
+<p>Only the announcement now scrolls. You can rearrange the singers privately. To show the order again, enable Show singer rotation. Both content switches can be on together; rotation comes first and the message follows. Turning Primary scroller off hides the entire first bar. Turning both content switches off also hides it. An empty message adds no text. When rotation is enabled but there are no singers, the bar says Singer rotation empty.</p>
+<h2>Add a second scrolling message</h2>
+<p>1. Switch on Second message scroller.</p>
+<p>2. Enter the second message in its box, for example DRINKS OFFERS — ASK AT THE BAR. A blank message keeps this bar hidden.</p>
+<p>3. Choose Second font. Drag its Size slider to choose 16–120 pixels; the number beside it shows the selected size.</p>
+<p>4. Drag the second Speed slider to choose how fast that message moves. This does not change the primary scroller speed.</p>
+<p>5. Press SECOND COLOUR to choose this message&#x27;s colour.</p>
+<p>6. Use the second Move away from edge slider if the TV cuts off the edge of the message.</p>
+<p>The second message works even when Primary scroller is off. Each bar has its own font, size, speed and inset. Primary rotation and message colours still use the ROTATION and VENUE MSG buttons. Existing primary text outline settings continue to apply.</p>
+<h2>Keep the two bars apart</h2>
+<p>1. Use Position in the primary scroller controls to choose Top or Bottom.</p>
+<p>2. The second bar automatically uses the opposite edge. Primary Bottom means second Top; primary Top means second Bottom. This also determines the second bar&#x27;s edge when the primary is off.</p>
+<p>3. Try the edge-inset sliders while looking at the audience TV. A larger number moves that bar inward.</p>
+<p>Hazz limits the effective inset so each bar stays in its own half of the audience screen. The requested slider value is retained, but may be reduced on a short display or with large fonts to keep the bars apart. Extremely short windows can clip large text; enlarge the audience window or reduce its font size. The upcoming-singers panel keeps clearance from visible bars.</p>
+<h2>What happens during songs and when saving</h2>
+<p>Both scrollers and the upcoming-singers panel hide during karaoke playback and the Kamikaze announcement, as the original scroller did. They return afterwards. To show enabled scrollers over ordinary music videos, tick Both scrollers under SHOW DURING MUSIC VIDEOS. Leave it off for an unobstructed music video. Permanent logo behaviour is unchanged.</p>
+<p>Settings apply live. Press CLOSE to dismiss the panel. Close Hazz normally to retain your display choices; do not end it using Task Manager. When using venue profiles, save or update that profile to keep these choices with the venue, following the existing venue save rules. An older profile without the new fields uses Fit, enables both primary content switches, and leaves the second bar off. Existing singers, favourites and playlists are not changed by these options.</p>
+<h2>Update or build v1.6</h2>
+<p>Download the normal Windows ZIP and extract the entire folder, or choose the optional Single EXE ZIP. Close the old Hazz before launching the new copy. Both use your existing Hazz data location. Keep all runtime folders with the normal download. The single EXE extracts its bundled runtime automatically. No separate VLC installation is needed.</p>
+<p>To build yourself, install Visual Studio 2026 with .NET desktop development and .NET 10, open HazzKaraokeHoster.sln, select Release / x64 and build. The normal app is in RELEASE/HazzKaraokeHoster and the optional single executable is in RELEASE/SingleFile.</p>
+<p>Copyright © 2026 Hazz Karaoke. All rights reserved in the original Hazz Karaoke Hoster code, documentation, branding and artwork. Third-party components remain subject to their respective licences.</p><img src="assets/audience-settings-v1.6.png" alt="Hazz v1.6 audience settings with independent scrollers and karaoke sizing" style="max-width:100%;height:auto"><h2>Retained features</h2><h1>Hazz Karaoke Hoster v1.5</h1>
+<p>Version 1.5 adds a folder-only Kamikaze pool and drag-edge scrolling, and brings the newer playback, search, layout and data-protection fixes into the main release. Your existing singers, favourites, venue settings and music handover choices are retained.</p>
+<h2>Choose the songs used by Kamikaze</h2>
+<p>1. Put the songs you want into one folder. For a five-song game, put those five songs directly in the folder.</p>
+<p>2. In Hazz, open SHOW, then Kamikaze song source, then Choose folder only.</p>
+<p>3. Select that folder. Hover over the menu choice or KAMIKAZE button to see its saved path.</p>
+<p>4. Add singers normally. Press KAMIKAZE to choose for the next singer, or right-click a singer and choose KAMIKAZE FOR THIS SINGER.</p>
+<p>5. Hazz picks one supported song at random from that folder. Press KAMIKAZE again to change the selection; it avoids the previous choice when another song is available. This is not a shuffle-bag: earlier songs may return on later picks.</p>
+<p>6. Press karaoke PLAY when ready. The existing announcement, loading and music handover behaviour still applies.</p>
+<p>7. To return to the usual pool, choose SHOW &gt; Kamikaze song source &gt; Entire karaoke library (default).</p>
+<p>Only files directly in the chosen folder are used. Subfolders are excluded. A matching CDG and audio file count as one song. ZIP karaoke, supported video and audio files are accepted; an orphan CDG, unsupported file or unreadable ZIP is skipped. Use karaoke content in this folder: Hazz cannot determine whether a video or audio recording contains vocals. A single-song folder always selects its one song, even on repeat presses.</p>
+<p>The folder choice is saved across restarts. No bulk import is needed: the selected song is added to the library if it is not already indexed, so ordinary singer history still works. If the folder is empty or unavailable, Hazz reports it and does not choose from the full library. Reconnect the drive or choose another folder. A supported file can still fail playback if its media content or codec is damaged; test the pool before the show.</p>
+<h2>Drag through a long list</h2>
+<p>1. Start dragging a song or singer normally and keep the mouse button held.</p>
+<p>2. Hold the pointer near the top of the destination list to scroll up, or near the bottom to scroll down.</p>
+<p>3. Keep holding to continue through the list. Move into the middle to stop scrolling.</p>
+<p>4. Release over the required position to drop. Escape cancels the drag.</p>
+<p>This works with both music decks, the side list, singer rotation, a singer&#x27;s queued songs and the virtual-folder tree. Existing move/copy rules stay the same. It scrolls existing rows; it does not turn the library browser&#x27;s separate search pages.</p>
+<h2>Choose a console skin and working mode</h2>
+<p>Open DISPLAY &gt; Console Skin and choose Classic, Midnight, Copper or Daylight. Classic keeps the original layout. Midnight stacks music decks beside karaoke; Copper places playlists above controls; Daylight provides a light background and a different arrangement. The same controls are used in every skin.</p>
+<p>Under SHOW, Karaoke Only hides music decks, Single Deck uses Deck 2 as a side list, and Karaoke Focus puts singers in the area normally used by Deck 2 and enlarges the karaoke preview. Focus uses Deck 1 for music. Leaving Focus keeps Single Deck enabled until you turn that option off. Your skin choice also affects where these panels sit. Host text size and automatic fitting remain available.</p>
+<h2>Seek karaoke and correct CDG sync</h2>
+<p>Drag the karaoke progress slider to choose a position, or use the minus/plus five-second buttons. CDG graphics rebuild for the selected position. Pause remains pause; seeking does not replace the loaded song.</p>
+<p>For CDG sync, positive values advance the graphics and negative values delay them. Use the 0.25-second buttons and RESET to return to zero. For example, plus 1 second displays the graphics for second 11 when the audio is at second 10. Check any saved adjustments made while using earlier test versions with reversed sync behaviour; saved numbers are not automatically changed.</p>
+<h2>Track lengths and remaining show time</h2>
+<p>Karaoke search shows known track lengths and reads up to 80 uncached results in the background. Unknown lengths may remain blank. Repeat searches can use the saved length. REMAINING above the singer list adds queued requests and the current karaoke song&#x27;s remaining time. Held singers are excluded. An unknown length uses a four-minute estimate and a tilde marks an estimate. This is a guide, not a guaranteed finish time; tempo changes, introductions and breaks can change the real duration.</p>
+<h2>Search cleanup and singer history export</h2>
+<p>Search accepts apostrophes and other punctuation. Right-click a result to mark it as a favourite or remove its database entry. Remove missing results affects the current displayed results only. Database removal does not delete the media file or the singer&#x27;s history. Existing yellow favourite stars remain available.</p>
+<p>To export history, open a singer&#x27;s songs/history window, type a filter if wanted, then press EXPORT CSV. Choose where to save it. The file contains the displayed history, including singer, song, artist, date, count, key, sync and file path.</p>
+<h2>Choose the download format</h2>
+<p>The normal Windows ZIP contains the app and its runtime folders. Extract it and keep the whole folder together. The optional Single EXE ZIP contains one app EXE plus instructions; it automatically extracts its bundled runtime when launched. Both formats use the same existing Hazz data location and do not create separate singer libraries. No separate VLC installation is required.</p>
+<p>For Visual Studio 2026, install the .NET desktop workload and .NET 10 SDK, open the solution and build Release. RELEASE/HazzKaraokeHoster contains the normal app; RELEASE/SingleFile contains the optional EXE. BUILD-EXE.cmd and BUILD-SINGLE-EXE.cmd build each format separately.</p>
+<h2>Saved data and reliability fixes</h2>
+<p>Skin selection saves independently of audience controls. Settings retain unknown options and recovery copies; failed reads cannot overwrite them with defaults. Startup guards protect queues and venue snapshots before recovery succeeds. Newer fixes also cover Karaoke Focus music return, scrolling deck LEDs, stale search refreshes, right-click selection, ZPB catalogue names and crossfade preferences when entering Focus.</p>
+<p>Compilation, temporary-data regression tests and layout checks pass. Actual sound devices, external TVs and multi-hour playback depend on your hardware and still require a rehearsal before a live show. Doctor integration remains a separate development project.</p>
+<p>Copyright © 2026 Hazz Karaoke. All rights reserved in the original Hazz Karaoke Hoster code, documentation, branding and artwork. Third-party components remain subject to their respective licences.</p><h2>Earlier features retained</h2><h1 id="hazz-karaoke-hoster-v1.4-new-features-and-instructions">Hazz Karaoke Hoster v1.4 — new features and instructions</h1>
+<p>Version 1.4 adds music handover choices, real deck waveforms, venue singer photos and favourites in search. Doctor integration remains separate.</p>
+<h2 id="build-with-visual-studio-2026">Build with Visual Studio 2026</h2>
+<ol>
+<li>Extract the entire ZIP to a new folder.</li>
+<li>Install the .NET desktop development workload and .NET 10 SDK.</li>
+<li>Open HazzKaraokeHoster.sln, allow NuGet restore, select Release / x64.</li>
+<li>Choose Build &gt; Rebuild Solution. Keep the Release project enabled.</li>
+<li>Use RELEASE/HazzKaraokeHoster/Hazz Karaoke Hoster.exe. Keep all accompanying DLLs and the libvlc folder.
+BUILD-EXE.cmd is the alternative publish command.</li>
+</ol>
+<h2 id="choose-what-music-does-when-karaoke-starts">Choose what music does when karaoke starts</h2>
+<ol>
+<li>Open SHOW &gt; Music when karaoke starts.</li>
+<li>Choose one:
+<ul>
+<li>Fade and stop — next queued track (default): existing behaviour; the interrupted music is consumed and queued music returns.</li>
+<li>Fade then pause — resume same track: music fades using the crossfade duration, pauses at that point, then fades back from that position.</li>
+<li>Fade then keep playing silently: the music continues advancing at zero volume. When karaoke ends, it fades back at its current position.</li>
+</ul>
+</li>
+<li>Start a music track on Deck 1 or Deck 2, then press karaoke PLAY.</li>
+<li>Use karaoke STOP or PLAY MUSIC to return. The existing karaoke STOP return fade is 1.5 seconds.
+The choice is saved. Changing it during a karaoke song applies to the next handover.
+If a silent track ends, Hazz waits for karaoke to finish then uses queued music; it does not loop or start another track silently.
+During a crossfade, the incoming deck is retained and the outgoing track is finished.
+This option applies to the regular music decks. Space-bar search preview keeps its existing stop behaviour.</li>
+</ol>
+<h2 id="waveforms">Waveforms</h2>
+<p>Load/play music on either deck. An overview is generated in the background.
+Click the waveform to seek. Unsupported files show a message; the position slider remains available.</p>
+<h2 id="singer-photos">Singer photos</h2>
+<p>Right-click a singer in the main list and choose CHOOSE SINGER PHOTO.
+The webcam action opens Windows Camera; take/save the picture and select it afterwards.
+Photos are stored by singer name and active venue; no venue uses the default collection.
+In DISPLAY &gt; audience settings, enable Show singer photos and adjust Photo size and Fit, Fill/crop, Stretch or Center.
+Photos appear in the main singer list and beside the upcoming singers on the TV. The upcoming list follows existing hide-during-karaoke behaviour.</p>
+<h2 id="search-favourites">Search favourites</h2>
+<p>Right-click a search result to mark/unmark it as a favourite. Music search supports multiple selected rows.
+Saved favourites have a yellow star in search results.</p>
+<h2 id="testing">Testing</h2>
+<p>The exact packaged source passed Release compilation with zero warnings/errors.
+Automated handover logic checks passed for pause, mute, default, early return, ended-track fallback, crossfade and setting changes.
+These checks use simulated music devices. Test pause/resume and silent playback with your actual sound devices before a live show.</p>
+<p>Copyright © 2026 Hazz Karaoke. All rights reserved in the original Hazz Karaoke Hoster code, documentation, branding and artwork. Third-party components remain subject to their respective licences.</p>
+</section><h1 id="v1.4-update">v1.4 update</h1>
+<p><a href="playlist.html">MP3 tags, favourites and every playlist right-click option</a></p>
+<p><a href="https://github.com/harryoke/hazz-karaoke-hoster/releases/tag/v1.4">Restart Song, display scaling and BPM re-import fixes</a></p>
+<h1 id="hazz-karaoke-hoster-user-manual">Hazz Karaoke Hoster User Manual</h1>
+<p>Copyright © 2026 Hazz Karaoke. All rights reserved in the original Hazz Karaoke Hoster code, documentation, branding and artwork. Third-party components remain subject to their respective licences.</p>
+<p>Version 1.4. This guide explains how to set up a show, use each main feature and keep your singers and music organised. Follow the numbered steps in the section you need. Buttons are written as they appear in the app. The console illustration below is rendered from v1.4; DISPLAY menu options are described in the relevant sections.</p>
+<h2 id="find-your-way-around">1 Find your way around</h2>
+<p>For the shared TEMPO button, Enter-to-add singers and CLEAR PLAYLIST, see <a href="tempo.html">Tempo and playlist instructions</a>. These replace the old optional song-title field shown in older pictures.</p>
+<p><img src="assets/hoster-console-v1.6.png" alt="Version 1.4 console with shared Tempo and Clear Playlist buttons" /></p>
+<p>This is a render of the v1.4 console layout with empty lists, made from the interface source. It includes SOUND DEVICES, NORMALIZE AUDIO, MUSIC VIDEO, TEMPO, CLEAR PLAYLIST and next-track status. Live data is not loaded in this layout view. Dialog instructions below describe their actual controls; this image is not a picture of those dialogs.</p>
+<p>The left and right columns are music players. The centre contains the karaoke player, singer rotation and private preview. The top search buttons choose which library you search. Green buttons start playback, red buttons stop or remove, yellow buttons pause or adjust, blue buttons load or navigate, and teal buttons add or save. Active buttons become brighter.</p>
+<h3 id="fit-the-console-to-your-screen">Fit the console to your screen</h3>
+<ol>
+<li>Maximise the main window. Hazz scales the console to the available space.</li>
+<li>Drag the dividers between columns or centre rows to give the section you need more room.</li>
+<li>Choose SHOW &gt; Toggle Karaoke Preview, or use HIDE PREVIEW, to free space for singers.</li>
+<li>Use SHOW &gt; Karaoke Only Mode if you do not need either music deck. Hidden music is stopped; turn the mode off to restore the deck workspace.</li>
+</ol>
+<h2 id="prepare-your-first-show">2 Prepare your first show</h2>
+<ol>
+<li>Connect your music drive, sound equipment and audience television before opening Hazz.</li>
+<li>Set Windows displays to Extend so the host and audience have different screens.</li>
+<li>Extract the portable ZIP. Run Hazz Karaoke Hoster.exe from the extracted folder.</li>
+<li>Import your folders using section 3, then test an audio track, a CDG song and a video.</li>
+<li>Set SOUND DEVICES and levels using section 4.</li>
+<li>Press TV to send the audience screen full screen to Display 2. If Display 2 is missing, the shortcut warns rather than covering Display 1.</li>
+<li>Set the logo, background and scroller using section 9.</li>
+<li>Choose SHOW &gt; New Show when ready to clear the previous active rotation. This does not clear permanent singer names or history.</li>
+</ol>
+<h2 id="import-and-search-your-music">3 Import and search your music</h2>
+<h3 id="import-folders-from-your-computer">Import folders from your computer</h3>
+<ol>
+<li>Choose IMPORT &gt; Import Karaoke Folders for singer tracks, or Import Music / Video Folders for interval music and VJ videos.</li>
+<li>Use Add Folder to choose a source. Add more folders if needed; Remove Selected removes a pending folder and Clear clears the pending list.</li>
+<li>Choose Import All and let the progress window finish. Use its Cancel control if you need to stop the import.</li>
+<li>Search for a known track and play it before relying on the import during a show.</li>
+<li>Keep the source drives connected. Hazz indexes files; it does not copy the whole media collection into the database.</li>
+</ol>
+<p>Imported folders are watched for new files while Hazz is running. Choose LIBRARY &gt; Rescan Watched Folders after adding files while the app was closed or if changes were missed. Supported playback depends on Windows codecs as well as the file extension. Common audio formats include MP3, WAV, WMA, M4A, AAC, FLAC and OGG; common video formats include MP4, MKV, AVI, MOV and WMV. Karaoke includes ZIP packages and CDG with matching audio.</p>
+<h3 id="find-a-song-and-add-it">Find a song and add it</h3>
+<ol>
+<li>Click KARAOKE, MUSIC or MUSIC VIDEO beside the search box. MUSIC VIDEO shows only videos in the music library.</li>
+<li>Type part of the title, artist or indexed folder information. Karaoke also supports manufacturer and disc information.</li>
+<li>For karaoke, drag the result onto a singer, or directly onto the Karaoke Deck to load it without assigning a singer.</li>
+<li>For music, drag the result to a deck playlist or use Add to Deck 1 or Add to Deck 2. Both deck playlists remain accessible beside the search results.</li>
+<li>Close the results panel when finished. This leaves your queues unchanged.</li>
+</ol>
+<h3 id="select-several-music-tracks">Select several music tracks</h3>
+<ol>
+<li>Click the first result, hold Shift and click the last to select a range.</li>
+<li>Hold Ctrl and click to add or remove separate tracks from the selection.</li>
+<li>Use Ctrl+A or Select All for the visible result set, then drag the selection or use a deck button.</li>
+<li>Check the resulting playlist order. Selecting all results does not mean every track in the database.</li>
+</ol>
+<h3 id="use-space-bar-quick-play">Use Space-bar quick play</h3>
+<ol>
+<li>Search in MUSIC or MUSIC VIDEO and highlight a result.</li>
+<li>Press Space to play it immediately without adding it to a playlist. Existing music fades into quick play.</li>
+<li>Press Space again to stop quick play.</li>
+<li>Use PLAY MUSIC or start the next karaoke song when ready to continue. Quick play has its own sound-device setting.</li>
+</ol>
+<h3 id="import-from-another-program">Import from another program</h3>
+<ol>
+<li>Close the other program so its exported files are stable.</li>
+<li>Choose IMPORT &gt; Smart Import — Choose File for an export or database. Use Smart Import — Application Folder when the data is spread across a folder.</li>
+<li>Read the detected program, media classification, counts and sample rows in the preview. Check that the paths point to your real media.</li>
+<li>Enable Verify files exist only if you want every path checked; this can take much longer on a large collection.</li>
+<li>Choose Import Into Hazz. The source is read-only; imported records are written into Hazz.</li>
+<li>Test searches and a few songs before removing or changing any source data.</li>
+</ol>
+<p>Detection is not a guarantee that every version of every program is supported. Hazz handles recognised databases, readable exports and playlist formats. If a proprietary file cannot be understood, keep the original and use an export format supported by the preview.</p>
+<h3 id="mediamonkey">MediaMonkey</h3>
+<ol>
+<li>Close MediaMonkey and choose its database through Smart Import.</li>
+<li>Check sample paths, particularly the drive letter and folder. The importer reconstructs recognised drive-relative paths.</li>
+<li>For a large collection, start with file verification off.</li>
+<li>After import, test one track from each music drive. If a path is wrong, correct the drive/source selection and reimport with the current importer.</li>
+</ol>
+<h3 id="bpm-studio-and-duplicate-groups">BPM Studio and duplicate groups</h3>
+<ol>
+<li>Choose IMPORT &gt; Import BPM Studio and select its data/archive folder.</li>
+<li>Review the preview and begin the import.</li>
+<li>Wait through indexing, virtual-folder linking and the final database stages. Do not start another import while it is finishing.</li>
+<li>Open LIBRARY &gt; Browse Library and expand BPM Studio.</li>
+</ol>
+<p>Readable GRP and PLG groups become folders. If several group files have the same filename, the newest modified copy is used; if dates tie, the larger copy wins. Unchanged groups are skipped on repeat imports. Files with no recoverable media paths are reported instead of creating invented links.</p>
+<h3 id="import-singer-history-or-karma-data">Import singer history or Karma data</h3>
+<ol>
+<li>Choose IMPORT &gt; Singer History and select the history export or supported database.</li>
+<li>Check the detected singer, artist, title, path and date fields in the preview.</li>
+<li>Confirm the import, then choose an imported singer and open Songs and History to check the result.</li>
+<li>For Karma, use the dedicated Karma — Singers / History or Karma — Karaoke Library commands as appropriate.</li>
+</ol>
+<p>Recognised history formats include CSV, TSV, JSON, XML and supported SQLite or Access-based databases. Matching tracks link to the Hazz library; unmatched performances can remain as history. Keep a backup before reimporting, because repeated imports may replace earlier rows from that source.</p>
+<h2 id="audience-video-engine-and-cdg-picture">Audience video engine and CD+G picture</h2>
+<h3 id="text-outlines-strokes">Text outlines (strokes)</h3>
+<p>The <strong>NEXT SINGERS</strong> heading has its own <strong>Heading size</strong> selector under
+<strong>DISPLAY &gt; Audience Settings</strong>. The default is now 36 (previously 20), with
+choices up to 128. This is independent of the singer-name size and is saved
+with your settings and venue profiles. The whole singer panel can still shrink
+to fit a small screen. Outlined headings now retain their complete text when
+Windows rounds their display width.</p>
+<p>Open <strong>DISPLAY &gt; Audience Text Outlines</strong>. Each row has its own enable checkbox,
+<strong>COLOUR</strong> button and width slider (0.5–8 px). Separate rows control the heading,
+position numbers, singer names, song/artist details, rotation scroller, venue
+message scroller and Kamikaze message. Start with a black 2 px outline around
+light-coloured text, then adjust to suit your background. Changes appear live.
+Untick a row to remove that outline without losing its chosen colour and width.
+Close the panel to save. The settings are also included in venue profiles.
+The logo artwork and text contained inside CD+G/video files are not modified.
+Pixel widths use Windows display units and scale with display DPI and the
+singer panel's automatic fit, keeping the outline proportional to the text.</p>
+<p>If the TV cuts off the scrolling text, open <strong>DISPLAY &gt; Audience Settings</strong>.
+Beside the scroller's Top/Bottom position, drag <strong>Move away from edge</strong> to move
+the scroller inward (0–250). For a bottom scroller this moves it up; for a top
+scroller it moves it down. Changes appear live. Zero restores the normal edge
+position. The inset is saved between sessions and included in venue profiles.
+The singer panel leaves clearance for the moved scroller.</p>
+<p>In <strong>DISPLAY &gt; Audience Settings</strong>, the singer font size now ranges from 32 to
+192. Singer names use the full row and wrap onto additional lines instead of
+being cut short. Song details appear underneath. The panel uses the available
+screen width and reduces its overall size only when necessary to fit all four
+singers within the screen. Larger requested sizes can therefore be reduced for
+exceptionally long names or small windows. The selected size is saved.</p>
+<p><strong>LOAD NEXT SINGER</strong> prepares the song in the host preview while the audience
+keeps seeing the venue background, slideshow, logo/scroller or music video.
+The karaoke picture takes over when <strong>PLAY</strong> is pressed. Loading a file directly
+follows the same rule, including when the audience window is opened after loading.</p>
+<p>Open <strong>DISPLAY &gt; Audience video engine</strong> and choose <strong>Windows (default)</strong> or
+<strong>VLC (Windows fallback)</strong>. The choice is saved and included in venue profiles.
+It takes effect on the next video loaded; changing the menu does not interrupt
+the current song. Reload a stopped video to compare the engines.</p>
+<p>VLC is used only for the audience karaoke and music-video picture. Audio routing,
+pitch control and the private preview keep their existing playback engines.
+Audience video stays muted to avoid duplicate sound. If VLC cannot open a video,
+Hazz attempts Windows playback and records the fallback in the Logs folder.
+Fullscreen placement and the existing audience overlay choices still apply.
+Background slideshow videos retain their existing muted looping playback.</p>
+<p><strong>DISPLAY &gt; Smooth CD+G picture</strong> softens enlarged pixel patterns in both the
+preview and audience window. Untick it for crisp pixels. This preference is saved.
+CD+G transparency handling has also been corrected so opaque grey artwork does
+not incorrectly become black. Smoothing is separate from that colour correction.</p>
+<p>The VLC runtime is included in the download. Extract and keep the whole folder,
+including <code>libvlc</code> and the DLLs; copying only the EXE will not include VLC support.</p>
+<h2 id="main-window-text-size">Main-window text size</h2>
+<p>If the playlists, singer list or controls are difficult to read:</p>
+<ol>
+<li>Open <strong>DISPLAY</strong> at the top right of the main window.</li>
+<li>Choose <strong>Main interface text size</strong>.</li>
+<li>Choose <strong>110%</strong>, <strong>125% — Larger</strong>, or <strong>150% — Largest</strong>. The change appears immediately.</li>
+<li>Try a playlist and the singer list. Rows grow to fit the larger lettering;
+long lists still scroll and keep their normal selection and drag-and-drop behaviour.</li>
+<li>To restore the original lettering, choose <strong>100% — Original</strong>.</li>
+</ol>
+<p>Hazz remembers this choice when you close and reopen it. Venue profiles also
+include the setting, so loading a saved venue can restore that venue's text size.
+This changes the main console, including its search results, both playlists,
+side list, singer list, buttons and menus. Separate browser/dialog windows keep
+their existing text sizes. It does not change the text shown to the audience;
+adjust that separately in <strong>DISPLAY &gt; Audience Settings</strong>. Larger text leaves
+room for fewer rows. You can hide the karaoke preview to give singers more room.</p>
+<h2 id="sound-devices-and-audio-levels">4 Sound devices and audio levels</h2>
+<h3 id="choose-an-output-for-each-player">Choose an output for each player</h3>
+<ol>
+<li>Stop all players before changing sound devices.</li>
+<li>Click SOUND DEVICES on the top menu.</li>
+<li>Choose an output for Deck 1, Deck 2, quick play and Karaoke. Windows default is available if you want Windows to choose.</li>
+<li>Click SAVE. Reload a karaoke track that was already loaded.</li>
+<li>Play a short test on each player and check the intended mixer channel or speaker.</li>
+</ol>
+<p>If a saved device is missing, Hazz reports it rather than silently routing to another output. Reconnect it or select an available output. Device names can change when hardware or drivers change.</p>
+<h3 id="use-normalize-audio">Use Normalize Audio</h3>
+<ol>
+<li>Click NORMALIZE AUDIO at the top.</li>
+<li>Enable Normalize All Audio if you want gradual levelling between files.</li>
+<li>Start at the default target of -18 dB RMS. Move toward -24 for a quieter target or toward -12 for a louder target.</li>
+<li>Test a quiet and a loud track at a comfortable mixer level. Adjust the target gradually.</li>
+<li>Click SAVE AND CLOSE to retain the settings. Turn the option off to return to unprocessed levels.</li>
+</ol>
+<p>This levels audio during playback; it does not rewrite files. It uses RMS levelling, not whole-file LUFS measurement. The per-player peak limiter does not guarantee that several mixed outputs cannot overload an external mixer. Microphone levels are controlled by your microphone/mixer equipment. Some karaoke audio paths require reloading before processing is available.</p>
+<h2 id="music-decks-and-playlists">5 Music decks and playlists</h2>
+<h3 id="play-pause-seek-and-stop">Play pause seek and stop</h3>
+<ol>
+<li>Use ADD FILES, drag search results, or choose LOAD PLAYLIST / HISTORY to put tracks in a deck.</li>
+<li>Select a track and press PLAY. The scrolling LED identifies the artist, title and player state.</li>
+<li>Use the deck VOLUME slider to set its level.</li>
+<li>Press PAUSE to hold the current position. Press it again, or PLAY, to resume.</li>
+<li>Drag the timeline to the required time. You can seek while paused; check the target time before resuming.</li>
+<li>Press STOP when finished. Already-played entries are consumed from the live queue; media files are not deleted.</li>
+</ol>
+<h3 id="arrange-save-and-reload-a-playlist">Arrange save and reload a playlist</h3>
+<ol>
+<li>Drag unplayed rows to reorder them. Use SHUFFLE for a random remaining order.</li>
+<li>Select unwanted unplayed rows and choose REMOVE SELECTED, or press Delete with the list focused.</li>
+<li>Click SAVE PLAYLIST, enter a name and save the remaining order. Reusing a Hazz playlist name replaces that saved list.</li>
+<li>Use LOAD PLAYLIST / HISTORY to reopen a saved or imported list.</li>
+<li>In LIBRARY &gt; Music History / Lists, use Refresh to reload records, then load selected tracks or a complete list into the required deck.</li>
+</ol>
+<h3 id="automatic-crossfades">Automatic crossfades</h3>
+<ol>
+<li>Add tracks to both decks and enable AUTO CROSSFADE.</li>
+<li>Set TIME for the desired transition length.</li>
+<li>Start a deck. Near the end, Hazz prepares and fades into the next scheduled track.</li>
+<li>Use FADE NOW for an immediate transition when a next track is available.</li>
+<li>Turn AUTO CROSSFADE off to stop automatic alternating. The balance display shows the transition; it is not a manual mixer fader.</li>
+</ol>
+<h3 id="single-deck-and-side-list-mode">Single Deck and Side List mode</h3>
+<ol>
+<li>Choose SHOW &gt; Single Deck + Side List Mode.</li>
+<li>Deck 1 remains the music player. The right side becomes a preparation list with no player controls.</li>
+<li>Use Add Files or Load List, or drag search results into the side list.</li>
+<li>Select rows with Ctrl/Shift, then use Move Up, Move Down or Shuffle List to arrange them.</li>
+<li>Drag selected tracks to Deck 1, or use Send to Deck 1. They move to the end of Deck 1 in their current order.</li>
+<li>Save List stores the side list. Remove Selected or Clear List removes list entries only.</li>
+<li>Turn the mode off to restore the two-deck workspace.</li>
+</ol>
+<h2 id="singers-requests-and-permanent-history">6 Singers requests and permanent history</h2>
+<h3 id="add-a-new-or-returning-singer">Add a new or returning singer</h3>
+<ol>
+<li>In SINGER NAME, type the singer's name. The old optional song-title box has been removed; that space now holds TEMPO.</li>
+<li>To find a returning singer, open the name arrow or type part of their name. The picker shows about 100 recent/matching names while searching the complete saved singer database.</li>
+<li>Choose the name and press Enter or click ADD SINGER. Enter works for a newly typed name too. Holding Enter does not repeatedly add it.</li>
+<li>Search KARAOKE and drag a song onto that singer's row.</li>
+<li>Double-click the singer, or right-click and choose OPEN SONGS &amp; HISTORY, to review their requests.</li>
+</ol>
+<h3 id="manage-requests-and-previous-songs">Manage requests and previous songs</h3>
+<ol>
+<li>Open the singer's Songs and History window.</li>
+<li>Select a queued request. Use Song Up/Down to reorder or Remove Song to remove it.</li>
+<li>Set the requested key and CDG sync for that song if needed.</li>
+<li>Search history by artist/title. Clear resets the history search filter; it does not delete permanent history.</li>
+<li>Double-click or drag a previous performance to request it again. Check the last-sung date, times sung, key and sync.</li>
+<li>Close the window when finished. A duplicate-song warning can be reviewed and overridden by the host.</li>
+</ol>
+<h3 id="manual-order-hold-skip-and-remove">Manual order hold skip and remove</h3>
+<ol>
+<li>Leave software-managed rotation off for the original host-controlled order.</li>
+<li>Drag singers or use MOVE UP, MOVE DOWN and SET AS NEXT.</li>
+<li>Right-click a temporarily absent singer and choose HOLD SINGER. Release the hold when they return.</li>
+<li>SKIP ONCE moves the singer to the bottom once. It does not erase their requests.</li>
+<li>EDIT NAME / NOTES changes the saved singer details. CLEAR QUEUED SONGS removes current requests.</li>
+<li>REMOVE FROM SHOW removes that singer from this show only. It does not delete their permanent record.</li>
+</ol>
+<p>History is recorded when a performance starts. Stopping early does not make it an unplayed song. Without a venue profile, names and history still save in the main database for future sessions.</p>
+<h2 id="play-karaoke">7 Play karaoke</h2>
+<h3 id="load-and-perform-a-request">Load and perform a request</h3>
+<ol>
+<li>Press LOAD NEXT SINGER. Hazz loads an eligible singer's next request.</li>
+<li>Check the displayed singer, song and private preview.</li>
+<li>Press TV if the audience display is not ready.</li>
+<li>Press PLAY. Background music is suspended and the karaoke picture takes priority.</li>
+<li>Use PAUSE and RESUME if necessary.</li>
+<li>At the end, let playback finish or press FADE STOP. Karaoke fades down over 1.5 seconds and returning background music fades in over 1.5 seconds.</li>
+<li>Load and check the next request before starting it.</li>
+</ol>
+<h3 id="load-without-a-singer">Load without a singer</h3>
+<ol>
+<li>Click LOAD FILE and choose a supported karaoke file, or drag a karaoke result/file onto the Karaoke Deck.</li>
+<li>Check the preview. Loading does not start playback.</li>
+<li>Press PLAY when ready. Assign a singer through the normal queue when you want singer-linked history.</li>
+</ol>
+<h3 id="key-and-lyric-timing">Key and lyric timing</h3>
+<ol>
+<li>Use KEY minus/plus for the singer's requested pitch, from -6 to +6 semitones. RESET returns to zero.</li>
+<li>If CDG lyrics are late, use -0.25s to show them earlier. If early, use +0.25s to show them later.</li>
+<li>CDG RESET returns the timing offset to zero. These controls affect CDG graphics, not a video's embedded lyrics.</li>
+<li>Store the request's key/sync in Songs and History for future use. Check playback: pitch support depends on the available audio path and format.</li>
+</ol>
+<h3 id="silence-and-alternatives">Silence and alternatives</h3>
+<ol>
+<li>Enable SKIP SILENT INTRO to pass leading silence at the start of karaoke.</li>
+<li>Set PRE-ROLL to keep a little time before the detected sound so the start is not abrupt.</li>
+<li>Use SKIP SILENCE NOW when the current position is silent and you want the next audible point.</li>
+<li>Use FIND ALTERNATIVE only when ready for the replacement to start: it loads and starts another indexed artist/title version automatically. It needs a track loaded from the library/search with an indexed title. If the next version is missing, the app reports it; press again to try another candidate.</li>
+</ol>
+<h3 id="kamikaze-karaoke">Kamikaze karaoke</h3>
+<ol>
+<li>Select the singer, or use the next singer in the rotation.</li>
+<li>Use KAMIKAZE, or the singer's right-click Kamikaze action, to assign a random library song.</li>
+<li>Press again before playback if another random choice is wanted.</li>
+<li>Check the result and press PLAY. The configured audience message disappears when karaoke starts.</li>
+</ol>
+<h2 id="choose-a-rotation-method">8 Choose a rotation method</h2>
+<h3 id="turn-computer-sorting-on-or-off">Turn computer sorting on or off</h3>
+<ol>
+<li>Open SHOW &gt; Rotation Settings.</li>
+<li>Choose a method and its available options.</li>
+<li>Tick Enable software-managed rotation to activate it. Choosing a method alone does not enable sorting.</li>
+<li>Save/apply the settings. The shortcut SHOW &gt; Automatic Fair Singer Rotation also toggles it.</li>
+<li>Untick it to return to manual order before making host overrides.</li>
+</ol>
+<p>Manual is the default. An explicit saved opt-in is remembered and may also be restored by a venue's settings. A turn counts when PLAY starts the singer request; pause/resume does not add another. Interrupted turns still count. Imported lifetime history is not the current show's turn count.</p>
+<h3 id="round-robin">Round robin</h3>
+<ol>
+<li>Select Round robin and enable software-managed rotation.</li>
+<li>Choose how newcomers join: end of this round, next round, or interleaved.</li>
+<li>Run requests normally. Each ready singer gets one turn per round in arrival order.</li>
+</ol>
+<h3 id="closed-rounds">Closed rounds</h3>
+<ol>
+<li>Select Closed rounds and enable sorting.</li>
+<li>Start the round. New singers added after it starts wait for the next round.</li>
+<li>Continue normally; the next round begins when no ready eligible singer remains.</li>
+</ol>
+<h3 id="newcomers-at-the-end">Newcomers at the end</h3>
+<ol>
+<li>Select Newcomers at the end and enable sorting.</li>
+<li>Add late arrivals as usual.</li>
+<li>Hazz appends them to the current round, while retaining one turn per ready singer in that round.</li>
+</ol>
+<h3 id="interleaved-newcomers">Interleaved newcomers</h3>
+<ol>
+<li>Select Interleaved newcomers and enable sorting.</li>
+<li>Set the spacing from 1 to 10 returning singers.</li>
+<li>Add newcomers normally. Hazz inserts a newcomer after that many returning singers when both types are available; remaining singers continue when one type runs out.</li>
+</ol>
+<h3 id="longest-waiting">Longest waiting</h3>
+<ol>
+<li>Select Longest waiting and enable sorting.</li>
+<li>Choose the tie-breaker and optional consecutive-turn protection.</li>
+<li>Hazz compares arrival/previous-turn order, not a wall-clock minute counter. There are no round boundaries.</li>
+</ol>
+<h3 id="fewest-turns">Fewest turns</h3>
+<ol>
+<li>Select Fewest turns and enable sorting.</li>
+<li>Choose the tie-breaker, such as Longest waiting.</li>
+<li>Hazz prioritises the lowest started-turn count in this show. Newcomers may catch up quickly; enable consecutive-turn protection if desired.</li>
+</ol>
+<h3 id="group-rotation">Group rotation</h3>
+<ol>
+<li>Select a singer in the main queue before opening Rotation Settings.</li>
+<li>Enter their group name, such as Table 4. Use the same name for other members; a blank group means an individual slot.</li>
+<li>Select Group rotation, set newcomer handling and enable sorting.</li>
+<li>Hazz gives each group one song per round, using its longest-waiting ready member. This is group scheduling, not a separate duet-history system.</li>
+</ol>
+<h3 id="arrival-order">Arrival order</h3>
+<ol>
+<li>Select Arrival order and enable sorting.</li>
+<li>Choose the available tie-breaker/protection settings.</li>
+<li>Hazz sorts by original arrival without rounds. This differs from round robin and can favour earlier arrivals.</li>
+</ol>
+<p>Held singers and singers without songs remain behind ready singers. The current performer keeps their slot. Rounds advance rather than waiting indefinitely for held/unready people. New Show resets turn/group records; show recovery preserves them. Loading a venue singer list starts fresh turn counts.</p>
+<h2 id="audience-screen-backgrounds-and-videos">9 Audience screen backgrounds and videos</h2>
+<h3 id="place-the-audience-screen">Place the audience screen</h3>
+<ol>
+<li>Choose DISPLAY &gt; Open Audience Display.</li>
+<li>Choose Send Full Screen To and the intended monitor, or press TV for Display 2.</li>
+<li>Use Windowed / Move &amp; Resize during setup, then return to full screen.</li>
+<li>Recheck the display selection when you change cables or monitors. Keep host controls on the host display.</li>
+</ol>
+<h3 id="set-next-singers-and-scroller">Set next singers and scroller</h3>
+<ol>
+<li>Open DISPLAY &gt; Audience Settings — Backgrounds, Logo, Scroller.</li>
+<li>Tick Show next 4 singers and optionally Show songs.</li>
+<li>Choose singer font, size and position. Use the individual colour buttons for heading, number, singer, song/artist, rotation and venue message.</li>
+<li>Enable the full singer rotation scroller, enter the venue message and set font, size and speed.</li>
+<li>Choose Top or Bottom for the scroller. Check readability on the actual audience screen.</li>
+<li>Close the panel when finished. These settings apply live; singer information is hidden during karaoke as configured by the app.</li>
+</ol>
+<h3 id="image-gif-video-or-slideshow-background">Image GIF video or slideshow background</h3>
+<ol>
+<li>Enable Singer-view background.</li>
+<li>Click IMAGE / GIF / VIDEO for one file, or CHOOSE FOLDER for a slideshow.</li>
+<li>Choose Screen fit: Fit shows everything, Fill crops edges, Stretch fills the screen with distortion, and Center uses original size.</li>
+<li>Adjust GIF speed from 0.25x to 4x if using animation.</li>
+<li>Check the audience screen. Each slideshow item gets one minute; a video loops silently within its slot before the next item takes over.</li>
+<li>Use CLEAR to remove the chosen source. Media must remain at its saved path.</li>
+</ol>
+<h3 id="permanent-logo-and-kamikaze-message">Permanent logo and Kamikaze message</h3>
+<ol>
+<li>Enable Persistent audience logo and click CHOOSE LOGO. A transparent PNG works well.</li>
+<li>Choose position and width, then check that it does not cover lyrics.</li>
+<li>Use CLEAR to remove it or untick the option to hide it.</li>
+<li>In the Kamikaze section, enter the message and choose font, size and colour. It appears after a random assignment until playback starts.</li>
+</ol>
+<h3 id="vj-music-videos-and-overlays">VJ music videos and overlays</h3>
+<ol>
+<li>Import video folders as Music / Video and search MUSIC VIDEO.</li>
+<li>Add a video to Deck 1 or 2 and press PLAY. The audience picture follows the deck; its separate video copy is muted so you hear only the deck audio.</li>
+<li>Pause, seek or stop from the deck. Karaoke takes picture priority when started.</li>
+<li>In Audience Settings, find SHOW DURING MUSIC VIDEOS.</li>
+<li>Tick Permanent logo, Both scrollers, Next singers or Kamikaze message to allow each overlay. Its normal setting must also be enabled.</li>
+<li>Leave all those options off for an unobstructed music video. Background artwork stays hidden during video playback.</li>
+</ol>
+<h2 id="virtual-folders">10 Virtual folders</h2>
+<p>Virtual folders are named collections of links. They do not move or duplicate your media files.</p>
+<h3 id="create-folders-and-nested-folders">Create folders and nested folders</h3>
+<ol>
+<li>Open LIBRARY &gt; Browse Library.</li>
+<li>Click NEW FOLDER and enter a name such as 80s.</li>
+<li>Select 80s, click NEW SUBFOLDER and enter Rock to make 80s / Rock.</li>
+<li>Select a folder to see its directly assigned tracks. A parent does not combine its children's tracks.</li>
+</ol>
+<h3 id="add-and-use-tracks">Add and use tracks</h3>
+<ol>
+<li>Select ALL LIBRARY TRACKS or another source folder. Choose KARAOKE or MUSIC.</li>
+<li>Search or sort. Use First/Previous/Next/Last to change pages, or enter a page and click Go. Descending reverses the selected sort.</li>
+<li>Select tracks using Ctrl/Shift, or Ctrl+A for the current visible page.</li>
+<li>Click ADD SELECTED TO FOLDER, choose the destination and confirm. You can also drag tracks onto a folder in the tree.</li>
+<li>Select that folder to use its tracks. Add karaoke to the selected singer or music to a deck.</li>
+<li>The same track can belong to several folders; repeated addition to one folder keeps one link.</li>
+</ol>
+<h3 id="rename-remove-empty-or-delete">Rename remove empty or delete</h3>
+<ol>
+<li>Select a folder and use RENAME to change its label.</li>
+<li>Use REMOVE FROM FOLDER to remove selected track links.</li>
+<li>EMPTY removes all direct links but keeps subfolders.</li>
+<li>DELETE removes the folder, children and their links after confirmation.</li>
+<li>Return to ALL LIBRARY TRACKS to find the underlying songs. None of these actions deletes the media files.</li>
+</ol>
+<h3 id="import-virtualdj-or-other-folder-lists">Import VirtualDJ or other folder lists</h3>
+<ol>
+<li>Close the source program.</li>
+<li>Use IMPORT &gt; Smart Import — Application Folder and select its main data/export folder, not just one database file.</li>
+<li>For VirtualDJ, include MyLists/Playlists/Folders alongside database.xml.</li>
+<li>Check the preview and import. Browse the resulting application folder in the Library Browser.</li>
+<li>Read the completion report if a folder is absent. Readable VirtualDJ lists, Rekordbox XML and common playlist trees are supported; not every proprietary crate is readable.</li>
+</ol>
+<h2 id="venue-profiles-and-singer-saving">11 Venue profiles and singer saving</h2>
+<p>Venue settings and singer lists use separate controls. APPLY changes display/audio/layout settings. LOAD SINGER LIST replaces the current saved names, history and singer queue. The music library remains shared.</p>
+<h3 id="save-your-first-venue">Save your first venue</h3>
+<ol>
+<li>Stop playback and set up sound, display, layout and rotation preferences.</li>
+<li>Open SHOW &gt; Venue Profiles. Enter a name such as Monday Club and click SAVE CURRENT.</li>
+<li>Select Monday Club and click SAVE SINGER LIST.</li>
+<li>Check the status showing the active singer venue. Its singers now save when requested, before changing singer lists and on normal shutdown. There is no timed venue-save interval.</li>
+</ol>
+<h3 id="return-to-a-venue">Return to a venue</h3>
+<ol>
+<li>Stop all players and select the saved venue.</li>
+<li>Click APPLY for its settings. Check devices and display after hardware changes.</li>
+<li>Leave Load saved song history ticked, or untick it to start that venue's permanent history fresh.</li>
+<li>Click LOAD SINGER LIST and confirm replacement. Hazz first saves the outgoing active venue and makes a singer backup.</li>
+<li>Check the loaded queue and reload the karaoke track. Loading does not start audio; turn counts restart.</li>
+</ol>
+<h3 id="start-blank-or-carry-regular-followers">Start blank or carry regular followers</h3>
+<ol>
+<li>Open Venue Profiles while stopped. Save the current list to its venue first if not already active.</li>
+<li>To preserve the old venue while keeping selected followers, click USE WITHOUT VENUE before KEEP SELECTED SINGERS.</li>
+<li>Ctrl-click names or Shift-click a range, click KEEP SELECTED — REMOVE OTHERS and confirm. An empty selection removes everyone.</li>
+<li>Alternatively choose START BLANK SINGER LIST to clear all current names/history/queue after backup; this disconnects the old venue.</li>
+<li>Create/select the new venue and click SAVE SINGER LIST. This makes it active for later saves.</li>
+</ol>
+<p>If you use KEEP SELECTED while the old venue remains active, that reduced list will be saved back to the old venue on the next save/change/close. Disconnect first when you want the old list preserved.</p>
+<h3 id="work-without-a-venue">Work without a venue</h3>
+<ol>
+<li>Choose USE WITHOUT VENUE. Hazz saves and disconnects any active venue while retaining current singers.</li>
+<li>Continue the show normally. Names and history still save in the main database.</li>
+<li>Close Hazz normally. You do not need a venue profile to retain singer history.</li>
+</ol>
+<h3 id="clear-history-restore-backups-or-maintain-profiles">Clear history restore backups or maintain profiles</h3>
+<ol>
+<li>CLEAR HISTORY ONLY removes current permanent performances while keeping names and queued songs. If a venue is active, the change will also update it.</li>
+<li>RESTORE SINGER BACKUP lets you choose a singer snapshot. Confirm to replace current names/history; a backup is made first.</li>
+<li>A matching .queue.json sidecar restores the queue. Without it the active queue starts empty.</li>
+<li>Restoring disconnects the named venue. Save to the intended venue to reconnect it.</li>
+<li>RENAME changes a profile name. DELETE removes the named profile, not current singers, media or retained snapshot files.</li>
+<li>To copy settings, apply a profile, enter another name and SAVE CURRENT. Save its singer list separately if wanted.</li>
+</ol>
+<p>Back up venue-profiles.json together with the entire venue-singers folder beside the database. Artwork is linked by path, not copied into a profile. Singer safety backups and manual snapshot revisions are retained; inspect their size occasionally. Settings edits do not automatically update the named profile: use SAVE CURRENT. A failed final venue save leaves Hazz open to retry.</p>
+<h2 id="backups-recovery-and-show-checks">12 Backups recovery and show checks</h2>
+<h3 id="check-the-next-music-track">Check the next music track</h3>
+<ol>
+<li>Load the planned music queues and enable the intended automatic progression/crossfade mode.</li>
+<li>Read the next-track status below the automation controls.</li>
+<li>Hazz opens the candidate in a muted standby player. Reordering the queue changes the candidate.</li>
+<li>Replace a missing, empty or decoder-rejected track before it is needed. A timeout is unverified, not proof that a file is broken.</li>
+</ol>
+<p>Ready means the file opened, not that every part of it has been checked. A drive/device failure or corruption later in a track can still interrupt playback.</p>
+<h3 id="run-the-pre-show-health-check">Run the pre-show health check</h3>
+<ol>
+<li>Load the intended music and singer queues.</li>
+<li>Choose SHOW &gt; Pre-show Health Check.</li>
+<li>Review missing/inaccessible paths and connected display information.</li>
+<li>Correct problems and play a short physical sound/display test separately. The check does not test microphones or scan every byte of every song.</li>
+</ol>
+<h3 id="make-and-manage-backups">Make and manage backups</h3>
+<ol>
+<li>Before major imports, use LIBRARY &gt; Backup Database and choose another drive for the copy.</li>
+<li>Use LIBRARY &gt; Open Automatic Backups to inspect daily compressed ZIPs.</li>
+<li>Hazz keeps at most three generated ZIPs within a 1 GB budget. The newest is always retained even if it alone exceeds that size.</li>
+<li>Extract a ZIP to a separate folder to inspect its database and settings. Do not overwrite the live database while Hazz is open.</li>
+<li>Old uncompressed .db backup copies and matching .db.settings folders are not deleted automatically. After checking your new backup, remove unwanted old pairs from the backup folder if you need the space.</li>
+<li>Back up venue-profiles.json and venue-singers separately too; automatic database ZIPs do not include that subfolder. A backup on the same disk does not protect against disk failure.</li>
+</ol>
+<p>Compression needs temporary space for an uncompressed snapshot and the new ZIP. Hazz validates the new archive before retiring older generated ZIPs. There is no full-database restore wizard; the singer-backup restore is a separate feature.</p>
+<h3 id="recover-an-interrupted-show">Recover an interrupted show</h3>
+<ol>
+<li>Reopen Hazz and review the restore prompt.</li>
+<li>Choose to restore the previous singer requests and remaining music when wanted.</li>
+<li>Check the recovered track and position. Recovery does not automatically start sound.</li>
+<li>Press the appropriate Play/Resume when ready. Recent actions can be newer than the last recovery checkpoint.</li>
+</ol>
+<p>Recovery checkpoints run about every 15 seconds. These working recovery writes are separate from venue snapshots; there is no timed venue save. Hazz reduces repeated display updates when minimised while music automation, fades and audience synchronisation continue. This is not a guarantee against every crash or hardware failure.</p>
+<h3 id="finish-the-show">Finish the show</h3>
+<ol>
+<li>Save any playlists you want to reuse.</li>
+<li>Stop playback and close the main window.</li>
+<li>Confirm shutdown. Hazz saves the active venue, if any, before closing.</li>
+<li>If a save error appears, Hazz remains open; correct the storage problem and retry.</li>
+<li>Wait for the app to close before unplugging media drives. No-venue history remains in the main database.</li>
+</ol>
+<h2 id="common-problems">13 Common problems</h2>
+<h3 id="a-track-is-red-broken-or-missing">A track is red broken or missing</h3>
+<ol>
+<li>Read the failure reason, then check the drive connection and exact file path.</li>
+<li>Restore the file or reconnect the drive. Test it in another Windows player if decoding fails.</li>
+<li>Rescan the watched folder after correcting paths and choose a known-good alternative for the show.</li>
+<li>A virtual folder only links to the original file; adding it again does not repair a missing file.</li>
+</ol>
+<h3 id="search-or-a-virtual-folder-looks-empty">Search or a virtual folder looks empty</h3>
+<ol>
+<li>Clear the search text and check KARAOKE versus MUSIC versus MUSIC VIDEO.</li>
+<li>In the browser select ALL LIBRARY TRACKS, then check the intended parent/child folder.</li>
+<li>Remember that a parent shows its own direct links, not all child songs.</li>
+<li>Check the import completion report and reconnect the original media drive.</li>
+</ol>
+<h3 id="no-sound-or-no-audience-picture">No sound or no audience picture</h3>
+<ol>
+<li>Check deck volume, Windows/mixer volume and the selected SOUND DEVICES outputs.</li>
+<li>Stop playback, reconnect/select an available output, and reload karaoke after changing its device.</li>
+<li>For picture, check Windows Extend mode, television input and cables.</li>
+<li>Open the audience display and explicitly send it to the correct monitor. Test before guests arrive.</li>
+</ol>
+<h3 id="imported-data-is-slow-or-incomplete">Imported data is slow or incomplete</h3>
+<ol>
+<li>Leave file verification off for a first large database migration.</li>
+<li>Read the phase text during final indexing/linking/commit stages rather than the percentage alone.</li>
+<li>Cancel using the import window if needed; do not start a second simultaneous import.</li>
+<li>Keep the source files and completion report for unsupported formats or wrong paths.</li>
+</ol>
+<h2 id="build-the-source-in-visual-studio-2026">14 Build the source in Visual Studio 2026</h2>
+<ol>
+<li>Install Visual Studio 2026 with .NET Desktop Development and the .NET 10 SDK.</li>
+<li>Extract the source ZIP and open HazzKaraokeHoster.sln.</li>
+<li>Select Release and x64, restore packages, then Rebuild Solution.</li>
+<li>Run RELEASE/HazzKaraokeHoster/Hazz Karaoke Hoster.exe. The normal bin folder can contain many build files; the RELEASE folder contains the complete portable app, including its DLLs and libvlc folder.</li>
+<li>BUILD-EXE.cmd is the command-line alternative.</li>
+<li>If publishing fails, close any running copy, check SDK/workload installation and read the first real build error before the final wrapper error.</li>
+</ol>
+<h2 id="quick-daily-checklist">15 Quick daily checklist</h2>
+<ol>
+<li>Connect drives, sound and Display 2; confirm power and sleep settings for a long show.</li>
+<li>Load venue settings and its singers, or choose USE WITHOUT VENUE.</li>
+<li>Check the rotation mode; manual is the default unless you chose computer sorting.</li>
+<li>Test audio, karaoke lyrics, a video and audience overlays.</li>
+<li>Check queued files, next-track readiness and backups.</li>
+<li>Run the show, then close normally and let the final save finish.</li>
+</ol>
+</main><footer><p class="shell">Copyright © 2026 Hazz Karaoke. All rights reserved in the original Hazz Karaoke Hoster code, documentation, branding and artwork. Third-party components remain subject to their respective licences. <a href="licence.html">Licence terms</a></p></footer></body></html>
